@@ -11,14 +11,15 @@ pub(all) suberror ValidationError {
   DistributionNotNormalized(String, Double)
   NonFiniteValue(String)
   DuplicateName(String, String)
-  OutOfRange(String, Int)
+  OutOfRange(String, Int32)
 }
 
 ///|
-pub impl Show for ValidationError with output(self, logger) {
+pub impl Show for ValidationError with fn output(self, logger) {
   match self {
     EmptyStates => logger.write_string("model must contain at least one state")
-    EmptyActions => logger.write_string("model must contain at least one action")
+    EmptyActions =>
+      logger.write_string("model must contain at least one action")
     EmptyObservations =>
       logger.write_string("model must contain at least one observation")
     InvalidDiscount(g) =>
@@ -96,7 +97,10 @@ fn abs_f(x : Double) -> Double {
 }
 
 ///|
-fn check_unique_names(kind : String, names : Array[String]) -> Unit raise ValidationError {
+fn check_unique_names(
+  kind : String,
+  names : Array[String],
+) -> Unit raise ValidationError {
   for i = 0; i < names.length(); i = i + 1 {
     for j = i + 1; j < names.length(); j = j + 1 {
       if names[i] == names[j] {
@@ -108,7 +112,7 @@ fn check_unique_names(kind : String, names : Array[String]) -> Unit raise Valida
 
 ///|
 /// Create a uniform belief over `num_states` states.
-pub fn Belief::uniform(num_states : Int) -> Belief raise ValidationError {
+pub fn Belief::uniform(num_states : Int32) -> Belief raise ValidationError {
   if num_states <= 0 {
     raise EmptyStates
   }
@@ -119,7 +123,10 @@ pub fn Belief::uniform(num_states : Int) -> Belief raise ValidationError {
 
 ///|
 /// Create a point-mass (deterministic) belief concentrated on `state`.
-pub fn Belief::point(num_states : Int, state : Int) -> Belief raise ValidationError {
+pub fn Belief::point(
+  num_states : Int32,
+  state : Int32,
+) -> Belief raise ValidationError {
   if num_states <= 0 {
     raise EmptyStates
   }
@@ -133,7 +140,9 @@ pub fn Belief::point(num_states : Int, state : Int) -> Belief raise ValidationEr
 
 ///|
 /// Construct and validate a belief from raw probabilities (clamping tiny negative noise <= 1e-12).
-pub fn Belief::from_probs(probs : Array[Double]) -> Belief raise ValidationError {
+pub fn Belief::from_probs(
+  probs : Array[Double],
+) -> Belief raise ValidationError {
   if probs.length() == 0 {
     raise EmptyStates
   }
@@ -158,7 +167,7 @@ pub fn Belief::from_probs(probs : Array[Double]) -> Belief raise ValidationError
   for i = 0; i < copied.length(); i = i + 1 {
     copied[i] = copied[i] / sum
   }
-  { probs: copied }
+  { probs: copied, }
 }
 
 ///|
@@ -168,12 +177,12 @@ pub fn Belief::new_unchecked(probs : Array[Double]) -> Belief {
 }
 
 ///|
-pub fn Belief::len(self : Belief) -> Int {
+pub fn Belief::len(self : Belief) -> Int32 {
   self.probs.length()
 }
 
 ///|
-pub fn Belief::get(self : Belief, state : Int) -> Double {
+pub fn Belief::get(self : Belief, state : Int32) -> Double {
   self.probs[state]
 }
 
@@ -230,7 +239,7 @@ pub fn Belief::linf_distance(self : Belief, other : Belief) -> Double {
 
 ///|
 /// Most probable state index (ties broken by lowest index).
-pub fn Belief::argmax(self : Belief) -> Int {
+pub fn Belief::argmax(self : Belief) -> Int32 {
   let mut best_idx = 0
   let mut best_val = self.probs[0]
   for i = 1; i < self.probs.length(); i = i + 1 {
@@ -244,7 +253,7 @@ pub fn Belief::argmax(self : Belief) -> Int {
 
 ///|
 /// Check whether the belief lies on the probability simplex within `tol`.
-pub fn Belief::is_valid(self : Belief, tol? : Double = 1.0e-6) -> Bool {
+pub fn Belief::is_valid(self : Belief, tol~ : Double = 1.0e-6) -> Bool {
   if self.probs.length() == 0 {
     return false
   }
@@ -269,29 +278,34 @@ pub fn Mdp::new(
   transitions : Array[Double],
   rewards : Array[Double],
 ) -> Mdp raise ValidationError {
-  let mdp : Mdp = { name, states, actions, discount, transitions, rewards }
+  let mdp : Mdp = { name, states, actions, discount, transitions, rewards, }
   mdp.validate()
   mdp
 }
 
 ///|
-pub fn Mdp::num_states(self : Mdp) -> Int {
+pub fn Mdp::num_states(self : Mdp) -> Int32 {
   self.states.length()
 }
 
 ///|
-pub fn Mdp::num_actions(self : Mdp) -> Int {
+pub fn Mdp::num_actions(self : Mdp) -> Int32 {
   self.actions.length()
 }
 
 ///|
-pub fn Mdp::transition(self : Mdp, s : Int, a : Int, s_next : Int) -> Double {
+pub fn Mdp::transition(
+  self : Mdp,
+  s : Int32,
+  a : Int32,
+  s_next : Int32,
+) -> Double {
   let n = self.states.length()
   self.transitions[a * n * n + s * n + s_next]
 }
 
 ///|
-pub fn Mdp::reward(self : Mdp, s : Int, a : Int) -> Double {
+pub fn Mdp::reward(self : Mdp, s : Int32, a : Int32) -> Double {
   let n = self.states.length()
   self.rewards[a * n + s]
 }
@@ -331,7 +345,9 @@ pub fn Mdp::validate(self : Mdp) -> Unit raise ValidationError {
       for sp = 0; sp < n; sp = sp + 1 {
         let p = self.transition(s, a, sp)
         if !is_finite(p) {
-          raise NonFiniteValue("T(\{self.states[s]}, \{self.actions[a]}, \{self.states[sp]})")
+          raise NonFiniteValue(
+            "T(\{self.states[s]}, \{self.actions[a]}, \{self.states[sp]})",
+          )
         }
         if p < -1.0e-12 {
           raise NegativeProbability(
@@ -380,22 +396,27 @@ pub fn Pomdp::new(
 }
 
 ///|
-pub fn Pomdp::num_states(self : Pomdp) -> Int {
+pub fn Pomdp::num_states(self : Pomdp) -> Int32 {
   self.states.length()
 }
 
 ///|
-pub fn Pomdp::num_actions(self : Pomdp) -> Int {
+pub fn Pomdp::num_actions(self : Pomdp) -> Int32 {
   self.actions.length()
 }
 
 ///|
-pub fn Pomdp::num_observations(self : Pomdp) -> Int {
+pub fn Pomdp::num_observations(self : Pomdp) -> Int32 {
   self.observations.length()
 }
 
 ///|
-pub fn Pomdp::transition(self : Pomdp, s : Int, a : Int, s_next : Int) -> Double {
+pub fn Pomdp::transition(
+  self : Pomdp,
+  s : Int32,
+  a : Int32,
+  s_next : Int32,
+) -> Double {
   let n = self.states.length()
   self.transitions[a * n * n + s * n + s_next]
 }
@@ -403,9 +424,9 @@ pub fn Pomdp::transition(self : Pomdp, s : Int, a : Int, s_next : Int) -> Double
 ///|
 pub fn Pomdp::obs_prob_given_state(
   self : Pomdp,
-  a : Int,
-  s_next : Int,
-  obs : Int,
+  a : Int32,
+  s_next : Int32,
+  obs : Int32,
 ) -> Double {
   let n = self.states.length()
   let k = self.observations.length()
@@ -413,14 +434,14 @@ pub fn Pomdp::obs_prob_given_state(
 }
 
 ///|
-pub fn Pomdp::reward(self : Pomdp, s : Int, a : Int) -> Double {
+pub fn Pomdp::reward(self : Pomdp, s : Int32, a : Int32) -> Double {
   let n = self.states.length()
   self.rewards[a * n + s]
 }
 
 ///|
 pub fn Pomdp::start_belief(self : Pomdp) -> Belief {
-  { probs: self.start.copy() }
+  { probs: self.start.copy(), }
 }
 
 ///|
@@ -482,7 +503,9 @@ pub fn Pomdp::validate(self : Pomdp) -> Unit raise ValidationError {
     raise InvalidDiscount(self.discount)
   }
   if self.start.length() != n {
-    raise DimensionMismatch("start belief length \{self.start.length()} != S (\{n})")
+    raise DimensionMismatch(
+      "start belief length \{self.start.length()} != S (\{n})",
+    )
   }
   ignore(Belief::from_probs(self.start))
   if self.transitions.length() != m * n * n {
@@ -510,7 +533,9 @@ pub fn Pomdp::validate(self : Pomdp) -> Unit raise ValidationError {
       for sp = 0; sp < n; sp = sp + 1 {
         let p = self.transition(s, a, sp)
         if !is_finite(p) {
-          raise NonFiniteValue("T(\{self.states[s]}, \{self.actions[a]}, \{self.states[sp]})")
+          raise NonFiniteValue(
+            "T(\{self.states[s]}, \{self.actions[a]}, \{self.states[sp]})",
+          )
         }
         if p < -1.0e-12 {
           raise NegativeProbability(
@@ -556,7 +581,11 @@ pub fn Pomdp::validate(self : Pomdp) -> Unit raise ValidationError {
 
 ///|
 /// Expected immediate reward `R(b, a) = sum_s b(s) R(s, a)`.
-pub fn Pomdp::expected_reward(self : Pomdp, belief : Belief, action : Int) -> Double {
+pub fn Pomdp::expected_reward(
+  self : Pomdp,
+  belief : Belief,
+  action : Int32,
+) -> Double {
   let n = self.num_states()
   let mut acc = 0.0
   for s = 0; s < n; s = s + 1 {
@@ -573,8 +602,8 @@ pub fn Pomdp::expected_reward(self : Pomdp, belief : Belief, action : Int) -> Do
 pub fn Pomdp::update_belief(
   self : Pomdp,
   belief : Belief,
-  action : Int,
-  obs : Int,
+  action : Int32,
+  obs : Int32,
 ) -> (Belief, Double)? {
   let n = self.num_states()
   let unnorm = Array::make(n, 0.0)
@@ -601,7 +630,7 @@ pub fn Pomdp::update_belief(
     for sp = 0; sp < n; sp = sp + 1 {
       unnorm[sp] = unnorm[sp] / z
     }
-    Some(({ probs: unnorm }, z))
+    Some(({ probs: unnorm, }, z))
   }
 }
 
@@ -610,8 +639,8 @@ pub fn Pomdp::update_belief(
 pub fn Pomdp::obs_prob(
   self : Pomdp,
   belief : Belief,
-  action : Int,
-  obs : Int,
+  action : Int32,
+  obs : Int32,
 ) -> Double {
   let n = self.num_states()
   let mut z = 0.0
@@ -631,7 +660,7 @@ pub fn Pomdp::obs_prob(
 
 ///|
 /// Look up state index by name.
-pub fn Pomdp::state_index(self : Pomdp, name : String) -> Int? {
+pub fn Pomdp::state_index(self : Pomdp, name : String) -> Int32? {
   for i = 0; i < self.states.length(); i = i + 1 {
     if self.states[i] == name {
       return Some(i)
@@ -642,7 +671,7 @@ pub fn Pomdp::state_index(self : Pomdp, name : String) -> Int? {
 
 ///|
 /// Look up action index by name.
-pub fn Pomdp::action_index(self : Pomdp, name : String) -> Int? {
+pub fn Pomdp::action_index(self : Pomdp, name : String) -> Int32? {
   for i = 0; i < self.actions.length(); i = i + 1 {
     if self.actions[i] == name {
       return Some(i)
@@ -653,7 +682,7 @@ pub fn Pomdp::action_index(self : Pomdp, name : String) -> Int? {
 
 ///|
 /// Look up observation index by name.
-pub fn Pomdp::obs_index(self : Pomdp, name : String) -> Int? {
+pub fn Pomdp::obs_index(self : Pomdp, name : String) -> Int32? {
   for i = 0; i < self.observations.length(); i = i + 1 {
     if self.observations[i] == name {
       return Some(i)

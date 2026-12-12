@@ -1,5 +1,5 @@
 ///|
-fn approx_eq(a : Double, b : Double, tol? : Double = 1.0e-9) -> Bool {
+fn approx_eq(a : Double, b : Double, tol~ : Double = 1.0e-9) -> Bool {
   let d = if a > b { a - b } else { b - a }
   d <= tol
 }
@@ -68,47 +68,43 @@ test "observation probabilities sum to 1 across all observations" {
 
 ///|
 test "validation rejects malformed distributions and duplicate names" {
-  let bad_belief = try Ok(@model.Belief::from_probs([0.3, 0.3])) catch {
+  let bad_belief = Ok(@model.Belief::from_probs([0.3, 0.3])) catch {
     e => Err(e)
   }
   assert_true(bad_belief is Err(@model.DistributionNotNormalized(_, _)))
-  let neg_belief = try Ok(@model.Belief::from_probs([-0.2, 1.2])) catch {
+  let neg_belief = Ok(@model.Belief::from_probs([-0.2, 1.2])) catch {
     e => Err(e)
   }
   assert_true(neg_belief is Err(@model.NegativeProbability(_, _)))
-  let dup_pomdp = try
-    Ok(
-      @model.Pomdp::new(
-        "dup",
-        ["s0", "s0"],
-        ["a0"],
-        ["o0"],
-        0.9,
-        [0.5, 0.5],
-        [1.0, 0.0, 0.0, 1.0],
-        [1.0, 1.0],
-        [0.0, 0.0],
-      ),
-    )
-  catch {
+  let dup_pomdp = Ok(
+    @model.Pomdp::new(
+      "dup",
+      ["s0", "s0"],
+      ["a0"],
+      ["o0"],
+      0.9,
+      [0.5, 0.5],
+      [1.0, 0.0, 0.0, 1.0],
+      [1.0, 1.0],
+      [0.0, 0.0],
+    ),
+  ) catch {
     e => Err(e)
   }
   assert_true(dup_pomdp is Err(@model.DuplicateName("state", "s0")))
-  let bad_disc = try
-    Ok(
-      @model.Pomdp::new(
-        "bad-disc",
-        ["s0"],
-        ["a0"],
-        ["o0"],
-        1.5,
-        [1.0],
-        [1.0],
-        [1.0],
-        [0.0],
-      ),
-    )
-  catch {
+  let bad_disc = Ok(
+    @model.Pomdp::new(
+      "bad-disc",
+      ["s0"],
+      ["a0"],
+      ["o0"],
+      1.5,
+      [1.0],
+      [1.0],
+      [1.0],
+      [0.0],
+    ),
+  ) catch {
     e => Err(e)
   }
   assert_true(bad_disc is Err(@model.InvalidDiscount(_)))
