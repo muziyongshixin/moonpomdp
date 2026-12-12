@@ -25,7 +25,7 @@ pub fn value_iteration(@model.Mdp, tol? : Double, max_iters? : Int32, gauss_seid
 
 // Types and methods
 #derive(Eq, @debug.Debug)
-pub struct MdpSolution {
+pub(all) struct MdpSolution {
   values : Array[Double]
   q_values : Array[Double]
   policy : Array[Int32]

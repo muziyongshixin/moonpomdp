@@ -1,0 +1,23 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "muziyongshixin/moonpomdp/src/viz"
+
+import {
+  "muziyongshixin/moonpomdp/src/alpha",
+  "muziyongshixin/moonpomdp/src/model",
+  "muziyongshixin/moonpomdp/src/solver",
+}
+
+// Values
+pub fn render_belief_bars_svg(@model.Pomdp, @model.Belief, width? : Int32, height? : Int32) -> String
+
+pub fn render_fsc_svg(@model.Pomdp, @solver.FiniteStateController, width? : Int32, height? : Int32) -> String
+
+pub fn render_pwlc_2d_svg(@model.Pomdp, @alpha.AlphaSet, upper_set? : @alpha.AlphaSet?, current_belief? : @model.Belief?, width? : Int32, height? : Int32) -> String
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

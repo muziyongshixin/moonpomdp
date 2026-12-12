@@ -1,0 +1,74 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "muziyongshixin/moonpomdp/src/certify"
+
+import {
+  "moonbitlang/core/debug",
+  "muziyongshixin/moonpomdp/src/alpha",
+  "muziyongshixin/moonpomdp/src/mdp",
+  "muziyongshixin/moonpomdp/src/model",
+}
+
+// Values
+pub fn certify_sandwich(@model.Pomdp, @alpha.AlphaSet, @alpha.AlphaSet, num_probes? : Int32, tol? : Double, seed? : UInt64) -> PomdpCertificate
+
+pub fn evaluate_policy_mc(@model.Pomdp, @alpha.AlphaSet, episodes? : Int32, horizon? : Int32, seed? : UInt64) -> EvalStats
+
+pub fn simulate_episode(@model.Pomdp, @alpha.AlphaSet, horizon? : Int32, seed? : UInt64) -> (Double, Array[TraceStep])
+
+pub fn upper_bound_superharmonic_violation(@model.Pomdp, @alpha.AlphaSet) -> Double
+
+pub fn verify_mdp(@model.Mdp, @mdp.MdpSolution, tol? : Double) -> MdpCertificate
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub struct EvalStats {
+  episodes : Int32
+  horizon : Int32
+  mean_return : Double
+  std_dev : Double
+  ci95_half_width : Double
+  min_return : Double
+  max_return : Double
+}
+
+#derive(Eq, @debug.Debug)
+pub struct MdpCertificate {
+  valid : Bool
+  bellman_residual : Double
+  value_error_bound : Double
+  policy_loss_bound : Double
+  greedy_consistent : Bool
+  reason : String
+}
+
+#derive(Eq, @debug.Debug)
+pub struct PomdpCertificate {
+  valid : Bool
+  upper_superharmonic_violation : Double
+  lower_subharmonic_violation : Double
+  max_order_violation : Double
+  start_lower : Double
+  start_upper : Double
+  start_gap : Double
+  probes_checked : Int32
+  reason : String
+}
+
+#derive(Eq, @debug.Debug)
+pub struct TraceStep {
+  step : Int32
+  true_state : Int32
+  action : Int32
+  observation : Int32
+  reward : Double
+  belief_before : @model.Belief
+  belief_after : @model.Belief
+  entropy_before : Double
+  entropy_after : Double
+}
+
+// Type aliases
+
+// Traits

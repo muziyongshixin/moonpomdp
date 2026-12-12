@@ -1,7 +1,7 @@
 ///|
 /// Result of solving a finite discrete-time MDP.
 #derive(Eq, Debug)
-pub struct MdpSolution {
+pub(all) struct MdpSolution {
   values : Array[Double]
   q_values : Array[Double]
   policy : Array[Int32]

@@ -1,0 +1,6 @@
+import {
+  "moonbitlang/core/math",
+  "muziyongshixin/moonpomdp/src/model",
+  "muziyongshixin/moonpomdp/src/alpha",
+  "muziyongshixin/moonpomdp/src/solver",
+}
