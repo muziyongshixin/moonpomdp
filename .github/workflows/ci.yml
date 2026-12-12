@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  check:
+    name: Format, Interface & Type Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install MoonBit toolchain
+        run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+
+      - name: MoonBit version
+        run: moon version --all
+
+      - name: Format check
+        run: moon fmt --check
+
+      - name: Type & warning check (zero warnings)
+        run: moon check --deny-warn
+
+  test-matrix:
+    name: Test & Build (${{ matrix.target }})
+    needs: check
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [wasm-gc, wasm, js, native]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js (for JS backend)
+        if: matrix.target == 'js'
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install MoonBit toolchain
+        run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+
+      - name: Run full test suite
+        run: moon test --target ${{ matrix.target }} --deny-warn
+
+      - name: Release build
+        run: moon build --target ${{ matrix.target }} --release --deny-warn
+
+      - name: Run CLI showcase (native)
+        if: matrix.target == 'native'
+        run: moon run cmd/main --target native
+
+      - name: Verify JS ESM Browser Bridge in Node.js
+        if: matrix.target == 'js'
+        run: bash scripts/build-web.sh

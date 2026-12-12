@@ -1,0 +1,726 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MoonPOMDP Studio — Pure-MoonBit MDP &amp; POMDP Planning &amp; Certification</title>
+  <style>
+    :root {
+      --bg: #070c18;
+      --surface: #0e1629;
+      --surface-2: #131f38;
+      --border: #1f2e4d;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #10b981;
+      --warn: #f59e0b;
+      --danger: #f43f5e;
+      --purple: #a855f7;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top right, #111c36 0%, var(--bg) 52%);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.5;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(7, 12, 24, 0.85);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .wrap { max-width: 1360px; margin: 0 auto; padding: 0 20px; }
+    .head-row {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 16px; padding: 14px 0; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-badge {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, #38bdf8, #a855f7);
+      display: grid; place-items: center; font-weight: 800; color: #070c18; font-size: 16px;
+    }
+    .brand h1 { margin: 0; font-size: 18px; letter-spacing: -0.02em; }
+    .brand p { margin: 0; font-size: 12px; color: var(--muted); }
+    .head-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      text-decoration: none;
+    }
+    .pill.pass { border-color: rgba(16, 185, 129, 0.5); background: rgba(16, 185, 129, 0.14); color: #34d399; }
+    .pill.fail { border-color: rgba(244, 63, 94, 0.5); background: rgba(244, 63, 94, 0.14); color: #fb7185; }
+    .pill.info { border-color: rgba(56, 189, 248, 0.45); color: #7dd3fc; }
+    button {
+      font-family: inherit; cursor: pointer; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text); padding: 7px 13px; font-size: 13px; font-weight: 600;
+      transition: all 0.15s ease;
+    }
+    button:hover { border-color: var(--accent); color: #ffffff; }
+    button.primary {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      border-color: #38bdf8; color: #ffffff;
+    }
+    button.primary:hover { filter: brightness(1.1); }
+    button.emerald {
+      background: rgba(16, 185, 129, 0.18); border-color: #10b981; color: #6ee7b7;
+    }
+    button.emerald:hover { background: rgba(16, 185, 129, 0.3); }
+
+    main { padding: 20px 0 48px; }
+    .preset-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px; margin-bottom: 18px;
+    }
+    .preset-card {
+      text-align: left; padding: 13px 15px; border-radius: 12px;
+      background: var(--surface); border: 1px solid var(--border);
+      transition: border-color 0.15s, transform 0.15s;
+    }
+    .preset-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .preset-card.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35), 0 8px 24px rgba(2, 132, 199, 0.16);
+      background: linear-gradient(180deg, #111d36 0%, var(--surface) 100%);
+    }
+    .preset-card .title { font-weight: 700; font-size: 14px; color: #f8fafc; margin-bottom: 4px; }
+    .preset-card .meta { font-family: var(--mono); font-size: 11px; color: var(--accent); margin-bottom: 6px; }
+    .preset-card .desc { font-size: 12px; color: var(--muted); }
+
+    .layout {
+      display: grid; grid-template-columns: 420px 1fr; gap: 18px; align-items: start;
+    }
+    @media (max-width: 1020px) { .layout { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 16px; margin-bottom: 16px;
+    }
+    .card-head {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 12px; flex-wrap: wrap;
+    }
+    .card-head h2 { margin: 0; font-size: 15px; letter-spacing: -0.01em; color: #f8fafc; }
+    .card-sub { font-size: 12px; color: var(--muted); }
+
+    textarea#spec-editor {
+      width: 100%; height: 340px; resize: vertical;
+      background: #060a14; color: #cbd5e1; border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px; font-family: var(--mono); font-size: 12px; line-height: 1.5;
+    }
+    textarea#spec-editor:focus { outline: none; border-color: var(--accent); }
+
+    .controls-row {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; margin-top: 10px; flex-wrap: wrap;
+    }
+    .error-box {
+      display: none; margin-top: 10px; padding: 10px 12px; border-radius: 8px;
+      background: rgba(244, 63, 94, 0.12); border: 1px solid rgba(244, 63, 94, 0.45);
+      color: #fda4af; font-family: var(--mono); font-size: 12px; white-space: pre-wrap;
+    }
+
+    .metrics-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px; margin-bottom: 14px;
+    }
+    .metric {
+      background: #0a1020; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
+    }
+    .metric .label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .metric .val { font-family: var(--mono); font-size: 18px; font-weight: 700; color: #f8fafc; margin-top: 2px; }
+    .metric .sub { font-family: var(--mono); font-size: 11px; color: var(--accent); }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td {
+      padding: 8px 10px; text-align: left; border-bottom: 1px solid #1a2640;
+      font-family: var(--mono);
+    }
+    th { font-family: var(--sans); font-size: 11px; text-transform: uppercase; color: var(--muted); letter-spacing: 0.04em; }
+    tr.highlight td { background: rgba(56, 189, 248, 0.08); }
+    .tag {
+      display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 600;
+      font-family: var(--sans);
+    }
+    .tag.lower { background: rgba(16, 185, 129, 0.16); color: #34d399; }
+    .tag.upper { background: rgba(245, 158, 11, 0.16); color: #fbbf24; }
+    .tag.exact { background: rgba(168, 85, 247, 0.18); color: #c084fc; }
+
+    .svg-box { width: 100%; overflow-x: auto; }
+    .svg-box svg { display: block; width: 100%; height: auto; }
+
+    .sim-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 760px) { .sim-grid { grid-template-columns: 1fr; } }
+
+    .step-btn-grid {
+      display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px;
+    }
+    .step-btn {
+      font-family: var(--mono); font-size: 12px; padding: 6px 10px;
+      background: #0a1224; border: 1px solid #243659;
+    }
+    .step-btn.rec {
+      border-color: #10b981; background: rgba(16, 185, 129, 0.14); color: #6ee7b7;
+    }
+
+    .timeline {
+      max-height: 190px; overflow-y: auto; margin-top: 10px;
+      background: #060a14; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px;
+      font-family: var(--mono); font-size: 11.5px;
+    }
+    .timeline-row { padding: 4px 0; border-bottom: 1px dashed #17233b; display: flex; justify-content: space-between; gap: 10px; }
+    .timeline-row:last-child { border-bottom: none; }
+
+    .tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .tab-btn.active { background: #1d3557; border-color: var(--accent); color: #fff; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    pre.code-out {
+      background: #060a14; border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px; font-family: var(--mono); font-size: 12px; overflow-x: auto;
+      color: #cbd5e1; margin: 0;
+    }
+    .pomcp-bars { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .pomcp-row { display: grid; grid-template-columns: 110px 1fr 125px; align-items: center; gap: 10px; font-family: var(--mono); font-size: 12px; }
+    .bar-track { height: 14px; background: #162238; border-radius: 6px; overflow: hidden; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, #38bdf8, #10b981); border-radius: 6px; }
+
+    footer {
+      border-top: 1px solid var(--border); padding: 18px 0; text-align: center;
+      color: var(--muted); font-size: 12px;
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap head-row">
+      <div class="brand">
+        <div class="brand-badge">MP</div>
+        <div>
+          <h1>MoonPOMDP Studio</h1>
+          <p id="subtitle">纯 MoonBit 编译 · 零上传浏览器端 POMDP 求解、信念推理与证书验证平台</p>
+        </div>
+      </div>
+      <div class="head-actions">
+        <span id="cert-badge" class="pill info">Loading MoonBit engine...</span>
+        <span id="timing-badge" class="pill">-- ms</span>
+        <button id="lang-btn" type="button">English</button>
+        <a class="pill" href="https://github.com/muziyongshixin/moonpomdp" target="_blank" rel="noreferrer">GitHub ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div id="preset-grid" class="preset-grid"></div>
+
+    <div class="layout">
+      <!-- Left column: Cassandra .pomdp editor + Certificate Inspector -->
+      <div>
+        <section class="card">
+          <div class="card-head">
+            <h2 data-i18n="editorTitle">Cassandra .pomdp 模型编辑器</h2>
+            <span class="card-sub" data-i18n="editorSub">完全兼容 1994 官方语法 · 支持通配符与实时诊断</span>
+          </div>
+          <textarea id="spec-editor" spellcheck="false"></textarea>
+          <div class="controls-row">
+            <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);">
+              <label for="exact-h" data-i18n="exactHorizonLabel">精确增量剪枝步数 H:</label>
+              <select id="exact-h" style="background:#0a1020;color:#e2e8f0;border:1px solid var(--border);border-radius:6px;padding:4px 8px;font-family:var(--mono);">
+                <option value="3">H = 3</option>
+                <option value="4" selected>H = 4</option>
+                <option value="5">H = 5</option>
+                <option value="0">Off</option>
+              </select>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button id="reset-belief-btn" type="button" data-i18n="resetBelief">重置信念 b₀</button>
+              <button id="solve-btn" class="primary" type="button" data-i18n="solveBtn">求解并验证证书</button>
+            </div>
+          </div>
+          <div id="error-box" class="error-box"></div>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <h2 data-i18n="certTitle">可机检上下界夹逼证书</h2>
+            <span id="cert-pill-inline" class="pill">--</span>
+          </div>
+          <div id="cert-details" style="font-family:var(--mono);font-size:12px;color:var(--muted);display:grid;gap:6px;"></div>
+        </section>
+      </div>
+
+      <!-- Right column: Interactive Belief Simulator + Solvers + Visualizations -->
+      <div>
+        <section class="card">
+          <div class="card-head">
+            <h2 data-i18n="simTitle">交互式贝叶斯信念演化 &amp; 在线 POMCP 规划</h2>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <span id="cum-reward" class="pill info">Return = 0.00</span>
+              <button id="pomcp-btn" class="emerald" type="button" data-i18n="runPomcp">运行在线 POMCP (1500 模拟)</button>
+            </div>
+          </div>
+
+          <div class="sim-grid">
+            <div>
+              <div id="belief-svg-box" class="svg-box"></div>
+              <div id="pomcp-panel" style="display:none;margin-top:12px;padding:10px 12px;background:#091124;border:1px solid #1d3557;border-radius:10px;">
+                <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px;">
+                  <strong style="color:#6ee7b7;">Bellman-Backup POMCP Online Plan</strong>
+                  <span id="pomcp-meta" style="font-family:var(--mono);color:var(--muted);"></span>
+                </div>
+                <div id="pomcp-bars" class="pomcp-bars"></div>
+              </div>
+            </div>
+            <div>
+              <div style="font-size:12px;color:var(--muted);margin-bottom:4px;">
+                <span data-i18n="recActionLabel">当前信念 b 下最优策略推荐动作：</span>
+                <strong id="rec-action" style="color:#34d399;font-family:var(--mono);font-size:13px;">--</strong>
+                <span id="rec-val" style="color:#7dd3fc;font-family:var(--mono);margin-left:8px;"></span>
+              </div>
+              <div style="font-size:12px;color:var(--muted);margin-top:8px;" data-i18n="stepPrompt">点击任意「动作 + 观测」执行精确贝叶斯更新：</div>
+              <div id="step-buttons" class="step-btn-grid"></div>
+              <div id="timeline" class="timeline"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <h2 data-i18n="solversTitle">六大求解器对比 &amp; 蒙特卡洛独立评测</h2>
+            <span id="mc-pill" class="pill info">MC: --</span>
+          </div>
+          <div id="metrics-grid" class="metrics-grid"></div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th data-i18n="thAlgo">算法</th>
+                  <th data-i18n="thBound">界类型</th>
+                  <th>V(b₀)</th>
+                  <th>V(b_cur)</th>
+                  <th data-i18n="thAction">当前动作</th>
+                  <th>|Γ|</th>
+                  <th data-i18n="thIter">迭代</th>
+                </tr>
+              </thead>
+              <tbody id="solver-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="tabs">
+            <button class="tab-btn active" data-tab="pwlc" data-i18n="tabPwlc">PWLC 价值函数 V(b) SVG</button>
+            <button class="tab-btn" data-tab="fsc" data-i18n="tabFsc">有限状态控制器 (FSC) SVG</button>
+            <button class="tab-btn" data-tab="mermaid">Mermaid / DOT</button>
+            <button class="tab-btn" data-tab="alphas" data-i18n="tabAlphas">α-向量表</button>
+          </div>
+
+          <div id="tab-pwlc" class="tab-pane active">
+            <div id="pwlc-svg-box" class="svg-box"></div>
+          </div>
+          <div id="tab-fsc" class="tab-pane">
+            <div id="fsc-svg-box" class="svg-box"></div>
+          </div>
+          <div id="tab-mermaid" class="tab-pane">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+              <div>
+                <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">Mermaid (stateDiagram-v2)</div>
+                <pre id="mermaid-out" class="code-out"></pre>
+              </div>
+              <div>
+                <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">Graphviz DOT</div>
+                <pre id="dot-out" class="code-out"></pre>
+              </div>
+            </div>
+          </div>
+          <div id="tab-alphas" class="tab-pane">
+            <div style="overflow-x:auto;">
+              <table>
+                <thead><tr id="alpha-thead"></tr></thead>
+                <tbody id="alpha-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      Powered 100% locally in your browser by compiled <a href="https://www.moonbitlang.com/" target="_blank" rel="noreferrer">MoonBit 1.0</a> (`muziyongshixin/moonpomdp`) · Apache-2.0 License · 2026 MoonBit Hackathon Entry
+    </div>
+  </footer>
+
+  <script type="module">
+    import {
+      list_presets,
+      solve_cassandra,
+      step_belief,
+      plan_online_pomcp,
+    } from "./moonpomdp.mjs";
+
+    const I18N = {
+      zh: {
+        subtitle: "纯 MoonBit 编译 · 零上传浏览器端 POMDP 求解、信念推理与证书验证平台",
+        editorTitle: "Cassandra .pomdp 模型编辑器",
+        editorSub: "完全兼容 1994 官方语法 · 支持通配符与实时诊断",
+        exactHorizonLabel: "精确增量剪枝步数 H:",
+        resetBelief: "重置信念 b₀",
+        solveBtn: "求解并验证证书",
+        certTitle: "可机检上下界夹逼证书",
+        simTitle: "交互式贝叶斯信念演化 & 在线 POMCP 规划",
+        runPomcp: "运行在线 POMCP (1500 模拟)",
+        recActionLabel: "当前信念 b 下最优策略推荐动作：",
+        stepPrompt: "点击任意「动作 + 观测」执行精确贝叶斯更新：",
+        solversTitle: "六大求解器对比 & 蒙特卡洛独立评测",
+        thAlgo: "算法",
+        thBound: "界类型",
+        thAction: "当前动作",
+        thIter: "迭代",
+        tabPwlc: "PWLC 价值函数 V(b) SVG",
+        tabFsc: "有限状态控制器 (FSC) SVG",
+        tabAlphas: "α-向量表",
+        langToggle: "English",
+      },
+      en: {
+        subtitle: "100% Client-Side Compiled MoonBit · Zero-Upload POMDP Solver, Belief Simulator & Certifier",
+        editorTitle: "Cassandra .pomdp Model Editor",
+        editorSub: "Full 1994 specification · wildcards & line:col diagnostics",
+        exactHorizonLabel: "Exact Pruning Horizon H:",
+        resetBelief: "Reset Belief b₀",
+        solveBtn: "Solve & Certify",
+        certTitle: "Machine-Checkable Sandwich Certificate",
+        simTitle: "Interactive Bayesian Belief Evolution & Online POMCP",
+        runPomcp: "Run Online POMCP (1500 sims)",
+        recActionLabel: "Optimal policy action at current belief b:",
+        stepPrompt: "Click any (Action → Observation) pair to run exact Bayes update:",
+        solversTitle: "6-Solver Comparison & Independent Monte-Carlo Eval",
+        thAlgo: "Solver",
+        thBound: "Bound",
+        thAction: "Action(b)",
+        thIter: "Iters",
+        tabPwlc: "PWLC Value Function V(b) SVG",
+        tabFsc: "Finite-State Controller (FSC) SVG",
+        tabAlphas: "Alpha-Vectors",
+        langToggle: "中文",
+      },
+    };
+
+    let lang = "zh";
+    let presets = [];
+    let activePresetId = "tiger";
+    let currentBelief = null;
+    let currentResult = null;
+    let stepLog = [];
+    let cumReturn = 0.0;
+    let discFactor = 1.0;
+
+    const $ = (id) => document.getElementById(id);
+
+    function applyLang() {
+      const t = I18N[lang];
+      $("subtitle").textContent = t.subtitle;
+      $("lang-btn").textContent = t.langToggle;
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (t[key]) el.textContent = t[key];
+      });
+    }
+
+    function fmt(x, d = 3) {
+      if (typeof x !== "number" || !Number.isFinite(x)) return "--";
+      return x.toFixed(d);
+    }
+
+    function renderPresets() {
+      const grid = $("preset-grid");
+      grid.innerHTML = "";
+      for (const p of presets) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "preset-card" + (p.id === activePresetId ? " active" : "");
+        btn.innerHTML = `
+          <div class="title">${p.title}</div>
+          <div class="meta">S=${p.states} · A=${p.actions} · O=${p.observations} · γ=${p.discount}</div>
+          <div class="desc">${p.summary}</div>
+        `;
+        btn.onclick = () => selectPreset(p.id);
+        grid.appendChild(btn);
+      }
+    }
+
+    function selectPreset(id) {
+      const p = presets.find((x) => x.id === id);
+      if (!p) return;
+      activePresetId = id;
+      $("spec-editor").value = p.cassandra;
+      resetBeliefState();
+      renderPresets();
+      runSolve();
+    }
+
+    function resetBeliefState() {
+      currentBelief = null;
+      stepLog = [];
+      cumReturn = 0.0;
+      discFactor = 1.0;
+      $("pomcp-panel").style.display = "none";
+      $("cum-reward").textContent = "Return = 0.00";
+      renderTimeline();
+    }
+
+    function renderTimeline() {
+      const box = $("timeline");
+      if (stepLog.length === 0) {
+        box.innerHTML = `<div style="color:var(--muted);padding:6px 0;">${
+          lang === "zh"
+            ? "尚未执行交互步骤 — 点击上方按钮观察信念分布与熵如何演化。"
+            : "No interactive steps yet — click an action + observation button above."
+        }</div>`;
+        return;
+      }
+      box.innerHTML = stepLog
+        .slice()
+        .reverse()
+        .map(
+          (row) => `
+        <div class="timeline-row">
+          <span>#${row.step} <b>${row.action}</b> → ${row.obs} (p=${fmt(row.obsProb, 3)})</span>
+          <span style="color:${row.expR >= 0 ? "#34d399" : "#fb7185"}">E[R]=${fmt(row.expR, 2)} | H:${fmt(row.hBefore, 2)}→${fmt(row.hAfter, 2)}</span>
+        </div>`
+        )
+        .join("");
+    }
+
+    function runSolve() {
+      const src = $("spec-editor").value;
+      const exactH = parseInt($("exact-h").value, 10) || 0;
+      const beliefJson = currentBelief ? JSON.stringify(currentBelief) : "";
+      const t0 = performance.now();
+      const raw = solve_cassandra(src, beliefJson, exactH);
+      const elapsed = performance.now() - t0;
+      const res = JSON.parse(raw);
+      $("timing-badge").textContent = `MoonBit ${elapsed.toFixed(1)} ms`;
+
+      if (!res.ok) {
+        $("error-box").style.display = "block";
+        $("error-box").textContent = res.error;
+        $("cert-badge").className = "pill fail";
+        $("cert-badge").textContent = "Parse / Validation Error";
+        return;
+      }
+      $("error-box").style.display = "none";
+      currentResult = res;
+      currentBelief = res.belief;
+      renderAll(res);
+    }
+
+    function renderAll(res) {
+      const cert = res.certificate;
+      const certClass = cert.valid ? "pill pass" : "pill fail";
+      const certText = cert.valid ? "✓ CERTIFIED PASS" : "✗ CERT FAILED";
+      $("cert-badge").className = certClass;
+      $("cert-badge").textContent = certText;
+      $("cert-pill-inline").className = certClass;
+      $("cert-pill-inline").textContent = certText;
+
+      $("cert-details").innerHTML = `
+        <div>status: <b style="color:${cert.valid ? "#34d399" : "#fb7185"}">${cert.reason}</b></div>
+        <div>V_lower(b₀) = <b style="color:#34d399">${fmt(cert.start_lower, 4)}</b>  ≤  V*(b₀)  ≤  V_upper(b₀) = <b style="color:#fbbf24">${fmt(cert.start_upper, 4)}</b></div>
+        <div>certified_gap(b₀) = <b>${fmt(cert.start_gap, 4)}</b> · probes_checked = <b>${cert.probes_checked}</b></div>
+        <div>upper_superharmonic_violation = <b>${cert.upper_superharmonic_violation.toExponential(2)}</b> (global ∀ b∈Δ(S))</div>
+        <div>lower_subharmonic_violation   = <b>${cert.lower_subharmonic_violation.toExponential(2)}</b> · order_violation = <b>${cert.max_order_violation.toExponential(2)}</b></div>
+      `;
+
+      const pbvi = res.solvers.pbvi;
+      const perseus = res.solvers.perseus;
+      const bestLow = pbvi.start_value >= perseus.start_value ? pbvi : perseus;
+      $("rec-action").textContent = bestLow.belief_action_name;
+      $("rec-val").textContent = `V(b) = ${fmt(bestLow.belief_value, 3)} | H(b) = ${fmt(res.belief_entropy, 3)} bits`;
+
+      $("belief-svg-box").innerHTML = res.belief_svg;
+      $("pwlc-svg-box").innerHTML = res.pwlc_svg;
+      $("fsc-svg-box").innerHTML = res.fsc_svg;
+      $("mermaid-out").textContent = res.fsc_mermaid;
+      $("dot-out").textContent = res.fsc_dot;
+
+      // Render action + observation step buttons
+      const stepBox = $("step-buttons");
+      stepBox.innerHTML = "";
+      res.model.actions.forEach((actName, aIdx) => {
+        res.model.observations.forEach((obsName, oIdx) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "step-btn" + (aIdx === bestLow.belief_action ? " rec" : "");
+          b.textContent = `${actName} → ${obsName}`;
+          b.onclick = () => runStep(aIdx, oIdx);
+          stepBox.appendChild(b);
+        });
+      });
+
+      // Summary metrics
+      const mc = res.mc;
+      $("mc-pill").textContent = `MC (${mc.episodes} eps): ${fmt(mc.mean_return, 2)} ± ${fmt(mc.ci95_half_width, 2)}`;
+      $("metrics-grid").innerHTML = `
+        <div class="metric">
+          <div class="label">Best Lower (PBVI/Perseus)</div>
+          <div class="val" style="color:#34d399">${fmt(bestLow.start_value, 3)}</div>
+          <div class="sub">|Γ| = ${bestLow.num_vectors} · ${bestLow.algorithm}</div>
+        </div>
+        <div class="metric">
+          <div class="label">Tight Upper (FIB)</div>
+          <div class="val" style="color:#fbbf24">${fmt(res.solvers.fib.start_value, 3)}</div>
+          <div class="sub">QMDP = ${fmt(res.solvers.qmdp.start_value, 2)}</div>
+        </div>
+        <div class="metric">
+          <div class="label">Monte-Carlo Return</div>
+          <div class="val" style="color:#38bdf8">${fmt(mc.mean_return, 2)}</div>
+          <div class="sub">95% CI ± ${fmt(mc.ci95_half_width, 2)}</div>
+        </div>
+        <div class="metric">
+          <div class="label">Policy Graph (FSC)</div>
+          <div class="val" style="color:#c084fc">${res.fsc_nodes} nodes</div>
+          <div class="sub">S=${res.model.states.length} A=${res.model.actions.length} O=${res.model.observations.length}</div>
+        </div>
+      `;
+
+      // Solver table
+      const rows = [
+        [res.solvers.blind, "lower", "Lower (Const)"],
+        [res.solvers.pbvi, "lower", "Lower (Certified)"],
+        [res.solvers.perseus, "lower", "Lower (Certified)"],
+        ...(res.solvers.exact ? [[res.solvers.exact, "exact", "Exact Finite-H"]] : []),
+        [res.solvers.fib, "upper", "Upper (Global)"],
+        [res.solvers.qmdp, "upper", "Upper (MDP)"],
+      ];
+      $("solver-tbody").innerHTML = rows
+        .map(
+          ([s, cls, label]) => `
+        <tr class="${s.algorithm === bestLow.algorithm ? "highlight" : ""}">
+          <td><b>${s.algorithm}</b></td>
+          <td><span class="tag ${cls}">${label}</span></td>
+          <td>${fmt(s.start_value, 3)}</td>
+          <td>${fmt(s.belief_value, 3)}</td>
+          <td>${s.belief_action_name}</td>
+          <td>${s.num_vectors}</td>
+          <td>${s.iterations}</td>
+        </tr>`
+        )
+        .join("");
+
+      // Alpha vector table
+      $("alpha-thead").innerHTML =
+        `<th>#</th><th>Action</th>` +
+        res.model.states.map((st) => `<th>α(${st})</th>`).join("") +
+        `<th>α·b_cur</th>`;
+      $("alpha-tbody").innerHTML = bestLow.vectors
+        .map((v, idx) => {
+          const dot = v.values.reduce((acc, val, i) => acc + val * res.belief[i], 0);
+          return `<tr class="${idx === bestLow.winning_vector_idx ? "highlight" : ""}">
+            <td>#${idx}</td>
+            <td><b>${v.action_name}</b></td>
+            ${v.values.map((val) => `<td>${fmt(val, 3)}</td>`).join("")}
+            <td><b>${fmt(dot, 3)}</b></td>
+          </tr>`;
+        })
+        .join("");
+    }
+
+    function runStep(actionIdx, obsIdx) {
+      const src = $("spec-editor").value;
+      const beliefJson = currentBelief ? JSON.stringify(currentBelief) : "";
+      const out = JSON.parse(step_belief(src, beliefJson, actionIdx, obsIdx));
+      if (!out.ok) {
+        $("error-box").style.display = "block";
+        $("error-box").textContent = out.error;
+        return;
+      }
+      $("error-box").style.display = "none";
+      cumReturn += discFactor * out.expected_reward;
+      if (currentResult) discFactor *= currentResult.model.discount;
+      $("cum-reward").textContent = `Return = ${fmt(cumReturn, 2)}`;
+
+      stepLog.push({
+        step: stepLog.length + 1,
+        action: out.action_name,
+        obs: out.obs_name,
+        obsProb: out.obs_prob,
+        expR: out.expected_reward,
+        hBefore: out.entropy_before,
+        hAfter: out.entropy_after,
+      });
+      currentBelief = out.next_belief;
+      renderTimeline();
+      runSolve();
+    }
+
+    function runOnlinePomcp() {
+      const src = $("spec-editor").value;
+      const beliefJson = currentBelief ? JSON.stringify(currentBelief) : "";
+      const t0 = performance.now();
+      const out = JSON.parse(plan_online_pomcp(src, beliefJson, 1500, 2026 + stepLog.length));
+      const dt = performance.now() - t0;
+      if (!out.ok) {
+        $("error-box").style.display = "block";
+        $("error-box").textContent = out.error;
+        return;
+      }
+      $("pomcp-panel").style.display = "block";
+      $("pomcp-meta").textContent = `${out.total_simulations} sims · ${out.tree_nodes} nodes · ${dt.toFixed(1)} ms`;
+      const maxVisits = Math.max(1, ...out.action_visits);
+      $("pomcp-bars").innerHTML = out.action_names
+        .map((name, i) => {
+          const pct = Math.round((out.action_visits[i] / maxVisits) * 100);
+          const best = i === out.best_action;
+          return `<div class="pomcp-row">
+            <span style="color:${best ? "#34d399" : "#cbd5e1"};font-weight:${best ? "700" : "400"}">${best ? "★ " : ""}${name}</span>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+            <span>Q=${fmt(out.action_values[i], 2)} (${out.action_visits[i]})</span>
+          </div>`;
+        })
+        .join("");
+    }
+
+    // Tabs
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.onclick = () => {
+        const target = btn.getAttribute("data-tab");
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".tab-pane").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        $("tab-" + target).classList.add("active");
+      };
+    });
+
+    $("solve-btn").onclick = () => runSolve();
+    $("reset-belief-btn").onclick = () => {
+      resetBeliefState();
+      runSolve();
+    };
+    $("pomcp-btn").onclick = () => runOnlinePomcp();
+    $("lang-btn").onclick = () => {
+      lang = lang === "zh" ? "en" : "zh";
+      applyLang();
+      renderTimeline();
+    };
+
+    // Bootstrap
+    const presetRes = JSON.parse(list_presets());
+    presets = presetRes.presets;
+    applyLang();
+    selectPreset("tiger");
+  </script>
+</body>
+</html>
