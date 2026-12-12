@@ -1,0 +1,84 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "muziyongshixin/moonpomdp/src/solver"
+
+import {
+  "moonbitlang/core/debug",
+  "muziyongshixin/moonpomdp/src/alpha",
+  "muziyongshixin/moonpomdp/src/model",
+}
+
+// Values
+pub fn expand_beliefs_ssra(@model.Pomdp, Array[@model.Belief], Int32, Rng, min_dist? : Double) -> Unit
+
+pub fn extract_fsc(@model.Pomdp, @alpha.AlphaSet) -> FiniteStateController
+
+pub fn plan_pomcp(@model.Pomdp, @model.Belief, simulations? : Int32, max_depth? : Int32, exploration? : Double, seed? : UInt64) -> PomcpPlan
+
+pub fn sample_reachable_beliefs(@model.Pomdp, Int32, seed? : UInt64, min_dist? : Double) -> Array[@model.Belief]
+
+pub fn solve_blind(@model.Pomdp) -> AlphaSolution
+
+pub fn solve_exact_vi(@model.Pomdp, horizon? : Int32, init_zero? : Bool, tol? : Double, prune_tol? : Double, max_vectors? : Int32) -> AlphaSolution
+
+pub fn solve_fib(@model.Pomdp, tol? : Double, max_iters? : Int32) -> AlphaSolution
+
+pub fn solve_pbvi(@model.Pomdp, max_beliefs? : Int32, expansion_rounds? : Int32, backups_per_round? : Int32, tol? : Double, seed? : UInt64) -> AlphaSolution
+
+pub fn solve_perseus(@model.Pomdp, num_beliefs? : Int32, max_iters? : Int32, tol? : Double, seed? : UInt64) -> AlphaSolution
+
+pub fn solve_qmdp(@model.Pomdp) -> AlphaSolution
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub struct AlphaSolution {
+  algorithm : String
+  alpha_set : @alpha.AlphaSet
+  iterations : Int32
+  start_value : Double
+  start_action : Int32
+  converged : Bool
+  num_beliefs : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub struct FiniteStateController {
+  start_node : Int32
+  nodes : Array[FscNode]
+}
+pub fn FiniteStateController::to_dot(Self, @model.Pomdp) -> String
+pub fn FiniteStateController::to_mermaid(Self, @model.Pomdp) -> String
+
+#derive(Eq, @debug.Debug)
+pub struct FscNode {
+  id : Int32
+  action : Int32
+  action_name : String
+  next_node : Array[Int32]
+  witness_belief : @model.Belief
+  expected_value : Double
+}
+
+#derive(Eq, @debug.Debug)
+pub struct PomcpPlan {
+  best_action : Int32
+  estimated_value : Double
+  action_values : Array[Double]
+  action_visits : Array[Int32]
+  total_simulations : Int32
+  tree_nodes : Int32
+}
+
+pub struct Rng {
+  mut state : UInt64
+}
+pub fn Rng::new(UInt64) -> Self
+pub fn Rng::next_double(Self) -> Double
+pub fn Rng::next_int(Self, Int32) -> Int32
+pub fn Rng::next_u64(Self) -> UInt64
+pub fn Rng::sample_categorical(Self, Array[Double]) -> Int32
+
+// Type aliases
+
+// Traits
