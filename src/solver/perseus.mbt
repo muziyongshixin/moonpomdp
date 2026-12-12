@@ -38,7 +38,7 @@ pub fn solve_perseus(
     for i = 0; i < nb; i = i + 1 {
       unimproved.push(i)
     }
-    let next_vecs : Array[@alpha.AlphaVector] = []
+    let next_vecs : Array[@alpha.AlphaVector] = gamma_set.vectors.copy()
 
     while unimproved.length() > 0 {
       let pick_pos = rng.next_int(unimproved.length())
@@ -54,14 +54,16 @@ pub fn solve_perseus(
       }
       next_vecs.push(chosen)
 
-      // Remove all beliefs in unimproved that `chosen` improves (or matches at b_idx)
+      // Remove `b_idx` plus any other beliefs in `unimproved` STRICTLY improved by `chosen`.
+      // (Using strict improvement prevents an unchanged Blind vector from prematurely clearing
+      // unimproved beliefs that still have positive Bellman backup gain.)
       let still : Array[Int32] = []
       for k = 0; k < unimproved.length(); k = k + 1 {
         let idx = unimproved[k]
         if idx == b_idx {
           continue
         }
-        if chosen.eval(beliefs[idx]) + 1.0e-12 < old_vals[idx] {
+        if chosen.eval(beliefs[idx]) <= old_vals[idx] + 1.0e-9 {
           still.push(idx)
         }
       }
@@ -74,7 +76,12 @@ pub fn solve_perseus(
 
     let deduped = dedup_alphas(next_vecs)
     let pruned = @alpha.prune_pointwise(deduped)
-    let next_set = @alpha.AlphaSet::new(pruned)
+    let compact = if pruned.length() > num_beliefs * 2 {
+      @alpha.prune_lp(pruned, tol=1.0e-7)
+    } else {
+      pruned
+    }
+    let next_set = @alpha.AlphaSet::new(compact)
 
     let mut max_delta = 0.0
     for i = 0; i < nb; i = i + 1 {

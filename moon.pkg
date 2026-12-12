@@ -1,0 +1,13 @@
+import {
+  "muziyongshixin/moonpomdp/src/model",
+  "muziyongshixin/moonpomdp/src/format",
+  "muziyongshixin/moonpomdp/src/mdp",
+  "muziyongshixin/moonpomdp/src/alpha",
+  "muziyongshixin/moonpomdp/src/solver",
+  "muziyongshixin/moonpomdp/src/certify",
+  "muziyongshixin/moonpomdp/src/viz",
+}
+
+import {
+  "moonbitlang/core/bench",
+} for "test"

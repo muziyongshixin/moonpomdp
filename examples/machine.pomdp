@@ -1,0 +1,45 @@
+# Industrial Predictive Machine Maintenance POMDP
+discount: 0.95
+values: reward
+states: healthy degraded failing
+actions: operate inspect overhaul
+observations: normal vibration
+start: 0.7 0.25 0.05
+
+T: operate
+0.80 0.18 0.02
+0.00 0.70 0.30
+0.00 0.00 1.00
+
+T: inspect
+0.95 0.05 0.00
+0.00 0.90 0.10
+0.00 0.00 1.00
+
+T: overhaul
+1.00 0.00 0.00
+1.00 0.00 0.00
+1.00 0.00 0.00
+
+O: operate
+0.85 0.15
+0.55 0.45
+0.20 0.80
+
+O: inspect
+0.96 0.04
+0.25 0.75
+0.04 0.96
+
+O: overhaul
+0.95 0.05
+0.95 0.05
+0.95 0.05
+
+R: operate : healthy : * : * 12
+R: operate : degraded : * : * 5
+R: operate : failing : * : * -35
+R: inspect : healthy : * : * -2
+R: inspect : degraded : * : * -2
+R: inspect : failing : * : * -4
+R: overhaul : * : * : * -12

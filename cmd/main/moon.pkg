@@ -1,0 +1,7 @@
+import {
+  "muziyongshixin/moonpomdp",
+  "muziyongshixin/moonpomdp/src/model",
+  "muziyongshixin/moonpomdp/src/certify",
+}
+
+pkgtype(kind: "executable")

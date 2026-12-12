@@ -171,7 +171,7 @@ pub fn solve_pbvi(
     for _iter = 0; _iter < backups_per_round; _iter = _iter + 1 {
       total_iters = total_iters + 1
       let projs = @alpha.precompute_projections(pomdp, gamma_set)
-      let next_raw : Array[@alpha.AlphaVector] = []
+      let next_raw : Array[@alpha.AlphaVector] = gamma_set.vectors.copy()
       let mut max_delta = 0.0
 
       for bi = 0; bi < beliefs.length(); bi = bi + 1 {
@@ -188,7 +188,12 @@ pub fn solve_pbvi(
 
       let deduped = dedup_alphas(next_raw)
       let pruned = @alpha.prune_pointwise(deduped)
-      gamma_set = @alpha.AlphaSet::new(pruned)
+      let compact = if pruned.length() > max_beliefs * 2 {
+        @alpha.prune_lp(pruned, tol=1.0e-7)
+      } else {
+        pruned
+      }
+      gamma_set = @alpha.AlphaSet::new(compact)
 
       if max_delta <= tol {
         round_converged = true

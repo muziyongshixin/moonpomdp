@@ -1,0 +1,16 @@
+import {
+  "moonbitlang/core/json",
+  "muziyongshixin/moonpomdp/src/model",
+  "muziyongshixin/moonpomdp/src/format",
+  "muziyongshixin/moonpomdp/src/solver",
+  "muziyongshixin/moonpomdp/src/certify",
+  "muziyongshixin/moonpomdp/src/viz",
+}
+
+pkgtype(kind: "foreign_library")
+
+supported_targets = "js"
+
+options(
+  link: { "js": { "format": "esm" } },
+)

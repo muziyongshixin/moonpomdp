@@ -1,0 +1,50 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "muziyongshixin/moonpomdp"
+
+import {
+  "moonbitlang/core/debug",
+  "muziyongshixin/moonpomdp/src/alpha",
+  "muziyongshixin/moonpomdp/src/certify",
+  "muziyongshixin/moonpomdp/src/format",
+  "muziyongshixin/moonpomdp/src/mdp",
+  "muziyongshixin/moonpomdp/src/model",
+  "muziyongshixin/moonpomdp/src/solver",
+}
+
+// Values
+pub fn analyze_pomdp(@model.Pomdp, max_beliefs? : Int32, expansion_rounds? : Int32, backups_per_round? : Int32) -> FullAnalysis
+
+pub fn evaluate_alpha(@alpha.AlphaSet, @model.Belief) -> (Double, Int32)
+
+pub fn parse_pomdp(String, name? : String) -> @model.Pomdp raise @format.ParseError
+
+pub fn plan_online(@model.Pomdp, @model.Belief, simulations? : Int32) -> @solver.PomcpPlan
+
+pub fn preset_pomdp(String) -> @model.Pomdp?
+
+pub fn render_analysis_pwlc_svg(FullAnalysis, belief? : @model.Belief?) -> String
+
+pub fn solve_and_certify_mdp(@model.Mdp) -> (@mdp.MdpSolution, @certify.MdpCertificate)
+
+pub fn solve_exact(@model.Pomdp, horizon? : Int32) -> @solver.AlphaSolution
+
+pub fn to_pomdp_string(@model.Pomdp) -> String
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub struct FullAnalysis {
+  pomdp : @model.Pomdp
+  blind : @solver.AlphaSolution
+  pbvi : @solver.AlphaSolution
+  perseus : @solver.AlphaSolution
+  fib : @solver.AlphaSolution
+  qmdp : @solver.AlphaSolution
+  certificate : @certify.PomdpCertificate
+  fsc : @solver.FiniteStateController
+}
+
+// Type aliases
+
+// Traits
