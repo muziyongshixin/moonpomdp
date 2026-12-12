@@ -1,0 +1,42 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "muziyongshixin/moonpomdp/src/format"
+
+import {
+  "moonbitlang/core/debug",
+  "muziyongshixin/moonpomdp/src/model",
+}
+
+// Values
+pub fn parse_cassandra(String, name? : String) -> @model.Pomdp raise ParseError
+
+pub fn to_cassandra_string(@model.Pomdp) -> String
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror ParseError {
+  UnexpectedChar(Span, Char)
+  UnexpectedToken(Span, String)
+  UnexpectedEof(String)
+  InvalidNumber(Span, String)
+  UnknownSymbol(Span, String, String)
+  MissingSection(String)
+  ValidationFailed(@model.ValidationError)
+}
+pub impl Show for ParseError
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub struct Span {
+  line : Int32
+  col : Int32
+}
+
+#derive(Eq, @debug.Debug)
+type Token
+
+#derive(Eq, @debug.Debug)
+type TokenKind
+
+// Type aliases
+
+// Traits
