@@ -1,0 +1,39 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "muziyongshixin/moonpomdp/src/mdp"
+
+import {
+  "moonbitlang/core/debug",
+  "muziyongshixin/moonpomdp/src/model",
+}
+
+// Values
+pub fn bellman_residual(@model.Mdp, Array[Double]) -> Double
+
+pub fn compute_q_values(@model.Mdp, Array[Double]) -> Array[Double]
+
+pub fn evaluate_policy(@model.Mdp, Array[Int32], tol? : Double, max_iters? : Int32) -> Array[Double]
+
+pub fn greedy_policy(@model.Mdp, Array[Double]) -> Array[Int32]
+
+pub fn policy_iteration(@model.Mdp, max_iters? : Int32) -> MdpSolution
+
+pub fn solve_linear_system(Array[Double], Array[Double], Int32) -> Array[Double]?
+
+pub fn value_iteration(@model.Mdp, tol? : Double, max_iters? : Int32, gauss_seidel? : Bool) -> MdpSolution
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub struct MdpSolution {
+  values : Array[Double]
+  q_values : Array[Double]
+  policy : Array[Int32]
+  iterations : Int32
+  bellman_residual : Double
+  converged : Bool
+}
+
+// Type aliases
+
+// Traits

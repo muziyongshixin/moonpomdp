@@ -1,0 +1,58 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "muziyongshixin/moonpomdp/src/alpha"
+
+import {
+  "moonbitlang/core/debug",
+  "muziyongshixin/moonpomdp/src/model",
+}
+
+// Values
+pub fn back_project(@model.Pomdp, Int32, Int32, AlphaVector) -> Array[Double]
+
+pub fn extract_witnesses(AlphaSet, tol? : Double) -> Array[(Int32, Witness)]
+
+pub fn find_witness(AlphaVector, Array[AlphaVector], tol? : Double) -> Witness?
+
+pub fn point_backup(@model.Pomdp, @model.Belief, AlphaSet) -> AlphaVector
+
+pub fn point_backup_fast(@model.Pomdp, @model.Belief, Array[Array[Array[Array[Double]]]]) -> AlphaVector
+
+pub fn precompute_projections(@model.Pomdp, AlphaSet) -> Array[Array[Array[Array[Double]]]]
+
+pub fn prune_lp(Array[AlphaVector], tol? : Double) -> Array[AlphaVector]
+
+pub fn prune_pointwise(Array[AlphaVector], tol? : Double) -> Array[AlphaVector]
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub struct AlphaSet {
+  vectors : Array[AlphaVector]
+}
+pub fn AlphaSet::best_action(Self, @model.Belief) -> Int32
+pub fn AlphaSet::evaluate(Self, @model.Belief) -> (Double, Int32, Int32)
+pub fn AlphaSet::len(Self) -> Int32
+pub fn AlphaSet::new(Array[AlphaVector]) -> Self
+pub fn AlphaSet::value(Self, @model.Belief) -> Double
+
+#derive(Eq, @debug.Debug)
+pub struct AlphaVector {
+  action : Int32
+  values : Array[Double]
+}
+pub fn AlphaVector::dominates_pointwise(Self, Self, tol? : Double) -> Bool
+pub fn AlphaVector::eval(Self, @model.Belief) -> Double
+pub fn AlphaVector::eval_probs(Self, Array[Double]) -> Double
+pub fn AlphaVector::linf_diff(Self, Self) -> Double
+pub fn AlphaVector::new(Int32, Array[Double]) -> Self
+
+#derive(Eq, @debug.Debug)
+pub struct Witness {
+  margin : Double
+  belief : @model.Belief
+}
+
+// Type aliases
+
+// Traits
