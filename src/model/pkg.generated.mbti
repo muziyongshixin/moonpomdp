@@ -1,0 +1,102 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "muziyongshixin/moonpomdp/src/model"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn corridor_localization(discount? : Double) -> Pomdp
+
+pub fn gridworld_4x3_mdp(discount? : Double, step_cost? : Double) -> Mdp
+
+pub fn machine_maintenance(discount? : Double) -> Pomdp
+
+pub fn sensor_tracking(discount? : Double) -> Pomdp
+
+pub fn tiger(discount? : Double, accuracy? : Double) -> Pomdp
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror ValidationError {
+  EmptyStates
+  EmptyActions
+  EmptyObservations
+  InvalidDiscount(Double)
+  DimensionMismatch(String)
+  NegativeProbability(String, Double)
+  DistributionNotNormalized(String, Double)
+  NonFiniteValue(String)
+  DuplicateName(String, String)
+  OutOfRange(String, Int32)
+}
+pub impl Show for ValidationError
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub struct Belief {
+  probs : Array[Double]
+}
+pub fn Belief::argmax(Self) -> Int32
+pub fn Belief::dot(Self, Array[Double]) -> Double
+pub fn Belief::entropy(Self) -> Double
+pub fn Belief::from_probs(Array[Double]) -> Self raise ValidationError
+pub fn Belief::get(Self, Int32) -> Double
+pub fn Belief::is_valid(Self, tol? : Double) -> Bool
+pub fn Belief::l1_distance(Self, Self) -> Double
+pub fn Belief::len(Self) -> Int32
+pub fn Belief::linf_distance(Self, Self) -> Double
+pub fn Belief::new_unchecked(Array[Double]) -> Self
+pub fn Belief::point(Int32, Int32) -> Self raise ValidationError
+pub fn Belief::uniform(Int32) -> Self raise ValidationError
+
+#derive(Eq, @debug.Debug)
+pub struct Mdp {
+  name : String
+  states : Array[String]
+  actions : Array[String]
+  discount : Double
+  transitions : Array[Double]
+  rewards : Array[Double]
+}
+pub fn Mdp::new(String, Array[String], Array[String], Double, Array[Double], Array[Double]) -> Self raise ValidationError
+pub fn Mdp::num_actions(Self) -> Int32
+pub fn Mdp::num_states(Self) -> Int32
+pub fn Mdp::reward(Self, Int32, Int32) -> Double
+pub fn Mdp::transition(Self, Int32, Int32, Int32) -> Double
+pub fn Mdp::validate(Self) -> Unit raise ValidationError
+
+#derive(Eq, @debug.Debug)
+pub struct Pomdp {
+  name : String
+  states : Array[String]
+  actions : Array[String]
+  observations : Array[String]
+  discount : Double
+  start : Array[Double]
+  transitions : Array[Double]
+  observations_prob : Array[Double]
+  rewards : Array[Double]
+}
+pub fn Pomdp::action_index(Self, String) -> Int32?
+pub fn Pomdp::expected_reward(Self, Belief, Int32) -> Double
+pub fn Pomdp::max_reward(Self) -> Double
+pub fn Pomdp::min_reward(Self) -> Double
+pub fn Pomdp::new(String, Array[String], Array[String], Array[String], Double, Array[Double], Array[Double], Array[Double], Array[Double]) -> Self raise ValidationError
+pub fn Pomdp::num_actions(Self) -> Int32
+pub fn Pomdp::num_observations(Self) -> Int32
+pub fn Pomdp::num_states(Self) -> Int32
+pub fn Pomdp::obs_index(Self, String) -> Int32?
+pub fn Pomdp::obs_prob(Self, Belief, Int32, Int32) -> Double
+pub fn Pomdp::obs_prob_given_state(Self, Int32, Int32, Int32) -> Double
+pub fn Pomdp::reward(Self, Int32, Int32) -> Double
+pub fn Pomdp::start_belief(Self) -> Belief
+pub fn Pomdp::state_index(Self, String) -> Int32?
+pub fn Pomdp::to_mdp(Self) -> Mdp
+pub fn Pomdp::transition(Self, Int32, Int32, Int32) -> Double
+pub fn Pomdp::update_belief(Self, Belief, Int32, Int32) -> (Belief, Double)?
+pub fn Pomdp::validate(Self) -> Unit raise ValidationError
+
+// Type aliases
+
+// Traits
