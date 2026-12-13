@@ -28,6 +28,8 @@ pub fn solve_and_certify_mdp(@model.Mdp) -> (@mdp.MdpSolution, @certify.MdpCerti
 
 pub fn solve_exact(@model.Pomdp, horizon? : Int32) -> @solver.AlphaSolution
 
+pub fn solve_sarsop(@model.Pomdp, max_trials? : Int32, max_depth? : Int32, target_gap? : Double) -> @solver.SarsopResult
+
 pub fn to_pomdp_string(@model.Pomdp) -> String
 
 // Errors

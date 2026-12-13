@@ -140,6 +140,40 @@ test "Online POMCP chooses listen at uniform belief and opens safe door at confi
 }
 
 ///|
+test "SARSOP tightens sawtooth upper bound below FIB and satisfies sandwich inequality on all presets" {
+  let tiger = @model.tiger(discount=0.95, accuracy=0.85)
+  let fib_t = @solver.solve_fib(tiger)
+  let sarsop_t = @solver.solve_sarsop_detailed(
+    tiger,
+    max_trials=120,
+    max_depth=16,
+    target_gap=0.05,
+  )
+  // On Tiger, analytical V*(0.5, 0.5) ≈ 19.371 while FIB upper bound is ~87.18.
+  // SARSOP's sawtooth upper bound must tighten drastically below FIB while bracketing V*.
+  assert_true(sarsop_t.solution.start_value > 18.5)
+  assert_true(sarsop_t.solution.start_value <= sarsop_t.upper_bound + 1.0e-5)
+  assert_true(sarsop_t.upper_bound < fib_t.start_value - 40.0)
+  assert_true(sarsop_t.upper_bound >= 19.2)
+  assert_eq(sarsop_t.solution.start_action, 0)
+
+  let models = [
+    @model.machine_maintenance(),
+    @model.corridor_localization(),
+    @model.sensor_tracking(),
+  ]
+  for i = 0; i < models.length(); i = i + 1 {
+    let m = models[i]
+    let blind = @solver.solve_blind(m)
+    let fib = @solver.solve_fib(m)
+    let res = @solver.solve_sarsop_detailed(m, max_trials=60, max_depth=12)
+    assert_true(blind.start_value <= res.solution.start_value + 1.0e-4)
+    assert_true(res.solution.start_value <= res.upper_bound + 1.0e-4)
+    assert_true(res.upper_bound <= fib.start_value + 1.0e-3)
+  }
+}
+
+///|
 test "FSC extraction builds valid cyclic controller with Mermaid and DOT export" {
   let p = @model.tiger()
   let pbvi = @solver.solve_pbvi(

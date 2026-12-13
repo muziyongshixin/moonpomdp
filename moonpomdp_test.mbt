@@ -49,6 +49,24 @@ test "end-to-end Tiger PWLC SVG, exact H=4, online POMCP, and GridWorld MDP cert
   let (sol, cert) = @moonpomdp.solve_and_certify_mdp(@model.gridworld_4x3_mdp())
   assert_true(cert.valid)
   assert_true(sol.values[0] > 0.65)
+
+  let sarsop = @moonpomdp.solve_sarsop(tiger, max_trials=80, max_depth=14)
+  assert_true(sarsop.solution.start_value > 18.5)
+  assert_true(sarsop.upper_bound < analysis.fib.start_value)
+  let sarsop_cert = @certify.certify_sandwich(
+    tiger,
+    sarsop.solution.alpha_set,
+    analysis.fib.alpha_set,
+  )
+  assert_true(sarsop_cert.valid)
+}
+
+///|
+test "bench: Tiger SARSOP solver" (b : @bench.T) {
+  let tiger = @model.tiger()
+  b.bench(fn() {
+    b.keep(@solver.solve_sarsop(tiger, max_trials=40, max_depth=12))
+  })
 }
 
 ///|

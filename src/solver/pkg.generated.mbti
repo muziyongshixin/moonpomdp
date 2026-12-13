@@ -28,6 +28,10 @@ pub fn solve_perseus(@model.Pomdp, num_beliefs? : Int32, max_iters? : Int32, tol
 
 pub fn solve_qmdp(@model.Pomdp) -> AlphaSolution
 
+pub fn solve_sarsop(@model.Pomdp, max_trials? : Int32, max_depth? : Int32, target_gap? : Double, seed? : UInt64) -> AlphaSolution
+
+pub fn solve_sarsop_detailed(@model.Pomdp, max_trials? : Int32, max_depth? : Int32, target_gap? : Double, max_upper_points? : Int32, prune_interval? : Int32, seed? : UInt64) -> SarsopResult
+
 // Errors
 
 // Types and methods
@@ -78,6 +82,24 @@ pub fn Rng::next_double(Self) -> Double
 pub fn Rng::next_int(Self, Int32) -> Int32
 pub fn Rng::next_u64(Self) -> UInt64
 pub fn Rng::sample_categorical(Self, Array[Double]) -> Int32
+
+#derive(Eq, @debug.Debug)
+pub struct SarsopResult {
+  solution : AlphaSolution
+  upper_bound : Double
+  gap : Double
+  trials : Int32
+  sawtooth_points : Int32
+}
+
+pub struct SawtoothUpper {
+  fib_set : @alpha.AlphaSet
+  corners : Array[Double]
+  points : Array[@model.Belief]
+  values : Array[Double]
+  corner_vals : Array[Double]
+}
+pub fn SawtoothUpper::eval(Self, @model.Belief) -> Double
 
 // Type aliases
 

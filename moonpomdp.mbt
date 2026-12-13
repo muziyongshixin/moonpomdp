@@ -116,6 +116,17 @@ pub fn solve_exact(
 }
 
 ///|
+/// Re-export SARSOP gap-guided belief-tree solver (returns lower-bound alpha set + tightened sawtooth upper bound).
+pub fn solve_sarsop(
+  pomdp : @model.Pomdp,
+  max_trials~ : Int32 = 80,
+  max_depth~ : Int32 = 16,
+  target_gap~ : Double = 0.05,
+) -> @solver.SarsopResult {
+  @solver.solve_sarsop_detailed(pomdp, max_trials~, max_depth~, target_gap~)
+}
+
+///|
 /// Re-export online Bellman-Backup POMCP planner for root consumers.
 pub fn plan_online(
   pomdp : @model.Pomdp,
