@@ -26,14 +26,14 @@
 
 | 模块 / Package | 核心能力 / Capabilities |
 |---|---|
-| `src/model` | 有限 `Mdp` / `Pomdp` 概率模型与严格校验器、单形信念代数 `Belief`（精确贝叶斯更新、香农熵 $H(b)$、$L_1 / L_\infty$ 度量），内置 5 个经典基准（Cassandra Tiger 1994、预测性设备维护、4 格主动定位走廊、主动雷达目标追踪、Russell & Norvig 4×3 GridWorld）。 |
+| `src/model` | 有限 `Mdp` / `Pomdp` 概率模型与严格校验器、单形信念代数 `Belief`、CSR 稀疏转移-观测压缩结构 `SparsePomdp`，内置 7 个经典基准（Cassandra Tiger 1994、预测性设备维护、4 格主动定位走廊、主动雷达目标追踪、Chrisman 8 状态 Shuttle 空间站对接、Russell & Norvig 11 状态 4×3 Maze POMDP 与 4×3 GridWorld MDP）。 |
 | `src/format` | 完整兼容 **Tony Cassandra `.pomdp` 规范** 的词法分析器、递归下降解析器（支持 `discount`/`values: reward\|cost`、命名与计数声明、`start include/exclude/uniform`、`T:/O:/R:` 四种格式及 `*`/`uniform`/`identity` 通配符、精确 `line:col` 错误诊断）与双向无损序列化器。 |
 | `src/mdp` | 同步 & Gauss-Seidel 值迭代（VI）、**Howard 精确策略迭代（PI）**（基于部分主元高斯消元求解 $(I - \gamma P^\pi)V^\pi = R^\pi$）、Bellman 残差计算。 |
-| `src/alpha` | 分段线性凸值函数（PWLC $\alpha$-向量集）、精确点更新 $\tau(b, \Gamma)$、预计算投影加速、以及**纯 MoonBit 单阶段 Bland 反循环规则单纯形法（Simplex LP）见证点剪枝（Lark 极小集算法）**。 |
-| `src/solver` | **六大完整算法 + 控制器提取**：`Blind`（通用下界）、`QMDP`（MDP 上界）、`FIB`（Fast Informed Bound 紧上界）、**精确增量剪枝值迭代（Exact Incremental Pruning）**、**单调并集 PBVI（SSRA 信念扩张）**、**单调并集 Perseus**、**在线 Bellman-Backup POMCP 蒙特卡洛树搜索**，以及 **有限状态控制器（FSC）提取**（支持 Mermaid `stateDiagram-v2` 与 Graphviz DOT 导出）。 |
+| `src/alpha` | 分段线性凸值函数（PWLC $\alpha$-向量集）、精确点更新 $\tau(b, \Gamma)$、稠密与 CSR 稀疏反投影加速（`back_project_sparse` / `point_backup_sparse`）、以及**纯 MoonBit 单阶段 Bland 反循环规则单纯形法（Simplex LP）见证点剪枝（Lark 极小集算法）**。 |
+| `src/solver` | **七大完整算法 + 控制器提取**：`Blind`（通用下界）、`QMDP`（MDP 上界）、`FIB`（Fast Informed Bound 紧上界）、**精确增量剪枝值迭代（Exact Incremental Pruning）**、**单调并集 PBVI（SSRA 信念扩张）**、**单调并集 Perseus**、**SARSOP 锯齿上下界引导信念树求解器**（Kurniawati 2008）、**在线 Bellman-Backup POMCP 蒙特卡洛树搜索**，以及 **有限状态控制器（FSC）提取**（支持 Mermaid `stateDiagram-v2` 与 Graphviz DOT 导出）。 |
 | `src/certify` | **独立可机检证书**：MDP Banach 压缩误差界证书 $\|V - V^*\|_\infty \le \frac{\gamma}{1-\gamma}\varepsilon$；POMDP 全局上界超调和证书（严格证明 $\forall b \in \Delta(S),\; V^*(b) \le V_{\text{upper}}(b)$）+ 下界 Bellman 次调和证书 + 夹逼排序验证（含对抗篡改拒绝测试）；以及确定性 SplitMix64 蒙特卡洛策略评测（均值、标准差、95% 置信区间）。 |
 | `src/viz` | 零第三方依赖的**纯 MoonBit SVG 渲染器**：2D 分段线性凸值函数 $V(b)$ 与动作分区图、任意维度信念概率分布与熵仪表图、有限状态控制器（FSC）有向状态图。 |
-| `src/web` & `docs/` | 基于 MoonBit 1.0 `#export_name` 与 `foreign_library` 编译的 ESM JS 桥接层与交互式零上传浏览器工作台。 |
+| `src/web` & `docs/` | 基于 MoonBit 1.0 `#export_name` 与 `foreign_library` 编译的 ESM JS 桥接层、版本化 JSON/Markdown 认证报告导出（`format_analysis_json` / `format_analysis_markdown`）与交互式零上传浏览器工作台。 |
 
 ---
 
@@ -173,6 +173,8 @@ fn demo() -> Unit raise {
 - J. Pineau, G. Gordon, S. Thrun (2003), *"Point-based value iteration: An anytime algorithm for POMDPs"*, IJCAI-03.
 - M. T. J. Spaan, N. Vlassis (2005), *"Perseus: Randomized Point-based Value Iteration for POMDPs"*, JAIR 24.
 - D. Silver, J. Veness (2010), *"Monte-Carlo Planning in Large POMDPs"*, NeurIPS 2010.
+- H. Kurniawati, D. Hsu, W. S. Lee (2008), *"SARSOP: Efficient Point-Based POMDP Planning by Approximating Optimally Reachable Belief Spaces"*, RSS 2008.
+- L. Chrisman (1992), *"Reinforcement Learning with Perceptual Aliasing: The Perceptual Distinctions Approach"*, AAAI-92.
 
 ## 许可证 / License
 

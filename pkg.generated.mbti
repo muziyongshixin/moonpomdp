@@ -16,6 +16,10 @@ pub fn analyze_pomdp(@model.Pomdp, max_beliefs? : Int32, expansion_rounds? : Int
 
 pub fn evaluate_alpha(@alpha.AlphaSet, @model.Belief) -> (Double, Int32)
 
+pub fn format_analysis_json(FullAnalysis, sarsop? : @solver.SarsopResult?) -> String
+
+pub fn format_analysis_markdown(FullAnalysis, sarsop? : @solver.SarsopResult?) -> String
+
 pub fn parse_pomdp(String, name? : String) -> @model.Pomdp raise @format.ParseError
 
 pub fn plan_online(@model.Pomdp, @model.Belief, simulations? : Int32) -> @solver.PomcpPlan

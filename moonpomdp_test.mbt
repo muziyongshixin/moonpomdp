@@ -59,6 +59,32 @@ test "end-to-end Tiger PWLC SVG, exact H=4, online POMCP, and GridWorld MDP cert
     analysis.fib.alpha_set,
   )
   assert_true(sarsop_cert.valid)
+
+  let json_report = @moonpomdp.format_analysis_json(
+    analysis,
+    sarsop=Some(sarsop),
+  )
+  let parsed_json = @json.parse(json_report)
+  match parsed_json {
+    Object(obj) => {
+      assert_true(obj.contains("schema"))
+      assert_true(obj.contains("model"))
+      assert_true(obj.contains("solvers"))
+      assert_true(obj.contains("certificate"))
+      assert_true(obj.contains("fsc"))
+    }
+    _ => fail("expected JSON object from format_analysis_json")
+  }
+  assert_true(json_report.contains("\"moonpomdp-report-v1\""))
+  assert_true(json_report.contains("\"sarsop\""))
+
+  let md_report = @moonpomdp.format_analysis_markdown(
+    analysis,
+    sarsop=Some(sarsop),
+  )
+  assert_true(md_report.contains("# MoonPOMDP Report: tiger"))
+  assert_true(md_report.contains("SARSOP (L / U)"))
+  assert_true(md_report.contains("```mermaid"))
 }
 
 ///|
