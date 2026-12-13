@@ -70,6 +70,62 @@ test "bench: Tiger SARSOP solver" (b : @bench.T) {
 }
 
 ///|
+test "Shuttle (8-state) and 4x3 Maze (11-state) pass validation, CSR sparsity, SARSOP, and sandwich certification" {
+  let slugs = ["shuttle", "maze4x3"]
+  for i = 0; i < slugs.length(); i = i + 1 {
+    guard @moonpomdp.preset_pomdp(slugs[i]) is Some(p) else {
+      fail("missing preset \{slugs[i]}")
+    }
+    p.validate()
+    let sp = @model.SparsePomdp::from_pomdp(p)
+    let stats = sp.stats()
+    // Both larger benchmarks are genuinely sparse (< 45% transition density).
+    assert_true(stats.transition_density < 0.45)
+
+    // Round-trip through Cassandra .pomdp format.
+    let text = @moonpomdp.to_pomdp_string(p)
+    let reparsed = @moonpomdp.parse_pomdp(text, name=p.name)
+    assert_eq(reparsed.num_states(), p.num_states())
+    assert_eq(reparsed.num_actions(), p.num_actions())
+    assert_eq(reparsed.num_observations(), p.num_observations())
+
+    let analysis = @moonpomdp.analyze_pomdp(
+      reparsed,
+      max_beliefs=24,
+      expansion_rounds=3,
+      backups_per_round=25,
+    )
+    assert_true(analysis.certificate.valid)
+    assert_true(
+      analysis.blind.start_value <= analysis.pbvi.start_value + 1.0e-3,
+    )
+    assert_true(analysis.fib.start_value <= analysis.qmdp.start_value + 1.0e-3)
+
+    let sarsop = @moonpomdp.solve_sarsop(reparsed, max_trials=24, max_depth=10)
+    assert_true(
+      analysis.blind.start_value <= sarsop.solution.start_value + 1.0e-3,
+    )
+    assert_true(sarsop.solution.start_value <= sarsop.upper_bound + 1.0e-3)
+    assert_true(sarsop.upper_bound <= analysis.fib.start_value + 1.0e-2)
+    let cert = @certify.certify_sandwich(
+      reparsed,
+      sarsop.solution.alpha_set,
+      analysis.fib.alpha_set,
+    )
+    assert_true(cert.valid)
+  }
+}
+
+///|
+test "bench: 4x3 Maze dense vs sparse CSR point backup" (b : @bench.T) {
+  let p = @model.maze_4x3()
+  let sp = @model.SparsePomdp::from_pomdp(p)
+  let gamma = @solver.solve_blind(p).alpha_set
+  let b0 = p.start_belief()
+  b.bench(fn() { b.keep(@alpha.point_backup_sparse(sp, b0, gamma)) })
+}
+
+///|
 test "bench: Tiger PBVI solver" (b : @bench.T) {
   let tiger = @model.tiger()
   b.bench(fn() {

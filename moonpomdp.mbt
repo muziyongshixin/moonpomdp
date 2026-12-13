@@ -67,13 +67,15 @@ pub fn analyze_pomdp(
 }
 
 ///|
-/// Convenience preset lookup by slug: `"tiger"`, `"machine"`, `"corridor"`, or `"sensor"`.
+/// Convenience preset lookup by slug: `"tiger"`, `"machine"`, `"corridor"`, `"sensor"`, `"shuttle"`, or `"maze4x3"`.
 pub fn preset_pomdp(slug : String) -> @model.Pomdp? {
   match slug {
     "tiger" => Some(@model.tiger())
     "machine" | "machine-maintenance" => Some(@model.machine_maintenance())
     "corridor" | "corridor-localization" => Some(@model.corridor_localization())
     "sensor" | "sensor-tracking" => Some(@model.sensor_tracking())
+    "shuttle" => Some(@model.shuttle())
+    "maze4x3" | "maze-4x3" | "4x3" => Some(@model.maze_4x3())
     _ => None
   }
 }

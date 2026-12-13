@@ -1,0 +1,67 @@
+# Classic Chrisman (1992) Space Shuttle Docking POMDP (8 states, 3 actions, 5 observations)
+discount: 0.95
+values: reward
+states: docked-lrv docked-mrv space-lrv space-mrv at-lrv-in at-lrv-out at-mrv-in at-mrv-out
+actions: turn-around go-forward backup
+observations: see-lrv see-mrv see-nothing docked-lrv docked-mrv
+start: 0.0 0.0 0.5 0.5 0.0 0.0 0.0 0.0
+
+T: turn-around : docked-lrv : at-lrv-out 1.0
+T: turn-around : docked-mrv : at-mrv-out 1.0
+T: turn-around : space-lrv : space-mrv 1.0
+T: turn-around : space-mrv : space-lrv 1.0
+T: turn-around : at-lrv-in : at-lrv-out 1.0
+T: turn-around : at-lrv-out : at-lrv-in 1.0
+T: turn-around : at-mrv-in : at-mrv-out 1.0
+T: turn-around : at-mrv-out : at-mrv-in 1.0
+
+T: go-forward : docked-lrv : docked-lrv 1.0
+T: go-forward : docked-mrv : docked-mrv 1.0
+T: go-forward : space-lrv : at-lrv-in 0.85
+T: go-forward : space-lrv : space-lrv 0.15
+T: go-forward : space-mrv : at-mrv-in 0.85
+T: go-forward : space-mrv : space-mrv 0.15
+T: go-forward : at-lrv-in : at-lrv-in 1.0
+T: go-forward : at-lrv-out : space-mrv 0.90
+T: go-forward : at-lrv-out : at-lrv-out 0.10
+T: go-forward : at-mrv-in : at-mrv-in 1.0
+T: go-forward : at-mrv-out : space-lrv 0.90
+T: go-forward : at-mrv-out : at-mrv-out 0.10
+
+T: backup : docked-lrv : docked-lrv 1.0
+T: backup : docked-mrv : docked-mrv 1.0
+T: backup : space-lrv : space-mrv 0.40
+T: backup : space-lrv : space-lrv 0.60
+T: backup : space-mrv : space-lrv 0.40
+T: backup : space-mrv : space-mrv 0.60
+T: backup : at-lrv-in : space-lrv 0.70
+T: backup : at-lrv-in : at-lrv-in 0.30
+T: backup : at-lrv-out : docked-lrv 0.85
+T: backup : at-lrv-out : at-lrv-out 0.15
+T: backup : at-mrv-in : space-mrv 0.70
+T: backup : at-mrv-in : at-mrv-in 0.30
+T: backup : at-mrv-out : docked-mrv 0.85
+T: backup : at-mrv-out : at-mrv-out 0.15
+
+O: * : docked-lrv : docked-lrv 0.95
+O: * : docked-lrv : see-nothing 0.05
+O: * : docked-mrv : docked-mrv 0.95
+O: * : docked-mrv : see-nothing 0.05
+O: * : space-lrv : see-lrv 0.75
+O: * : space-lrv : see-nothing 0.25
+O: * : space-mrv : see-mrv 0.75
+O: * : space-mrv : see-nothing 0.25
+O: * : at-lrv-in : see-lrv 0.90
+O: * : at-lrv-in : see-nothing 0.10
+O: * : at-lrv-out : see-nothing 0.90
+O: * : at-lrv-out : see-mrv 0.10
+O: * : at-mrv-in : see-mrv 0.90
+O: * : at-mrv-in : see-nothing 0.10
+O: * : at-mrv-out : see-nothing 0.90
+O: * : at-mrv-out : see-lrv 0.10
+
+R: * : * : * : * -0.1
+R: go-forward : at-lrv-in : * : * -3.0
+R: go-forward : at-mrv-in : * : * -3.0
+R: backup : at-lrv-out : * : * 4.0
+R: backup : at-mrv-out : * : * 10.0

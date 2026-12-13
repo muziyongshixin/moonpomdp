@@ -1,0 +1,154 @@
+# Classic Russell & Norvig 4x3 Partially Observable Stochastic Maze POMDP (11 states, 4 actions, 6 observations)
+discount: 0.95
+values: reward
+states: c0_0 c1_0 c2_0 c3_0 c0_1 c2_1 c3_1 c0_2 c1_2 c2_2 c3_2
+actions: north east south west
+observations: wall-sw wall-ns wall-ew wall-nw wall-n beacon
+start exclude: c3_1 c3_2
+
+T: north : c0_0 : c0_1 0.8
+T: north : c0_0 : c0_0 0.1
+T: north : c0_0 : c1_0 0.1
+T: north : c1_0 : c1_0 0.8
+T: north : c1_0 : c0_0 0.1
+T: north : c1_0 : c2_0 0.1
+T: north : c2_0 : c2_1 0.8
+T: north : c2_0 : c1_0 0.1
+T: north : c2_0 : c3_0 0.1
+T: north : c3_0 : c3_1 0.8
+T: north : c3_0 : c2_0 0.1
+T: north : c3_0 : c3_0 0.1
+T: north : c0_1 : c0_2 0.8
+T: north : c0_1 : c0_1 0.2
+T: north : c2_1 : c2_2 0.8
+T: north : c2_1 : c2_1 0.1
+T: north : c2_1 : c3_1 0.1
+T: north : c0_2 : c0_2 0.9
+T: north : c0_2 : c1_2 0.1
+T: north : c1_2 : c1_2 0.8
+T: north : c1_2 : c0_2 0.1
+T: north : c1_2 : c2_2 0.1
+T: north : c2_2 : c2_2 0.8
+T: north : c2_2 : c1_2 0.1
+T: north : c2_2 : c3_2 0.1
+
+T: east : c0_0 : c1_0 0.8
+T: east : c0_0 : c0_1 0.1
+T: east : c0_0 : c0_0 0.1
+T: east : c1_0 : c2_0 0.8
+T: east : c1_0 : c1_0 0.2
+T: east : c2_0 : c3_0 0.8
+T: east : c2_0 : c2_1 0.1
+T: east : c2_0 : c2_0 0.1
+T: east : c3_0 : c3_0 0.9
+T: east : c3_0 : c3_1 0.1
+T: east : c0_1 : c0_1 0.8
+T: east : c0_1 : c0_2 0.1
+T: east : c0_1 : c0_0 0.1
+T: east : c2_1 : c3_1 0.8
+T: east : c2_1 : c2_2 0.1
+T: east : c2_1 : c2_0 0.1
+T: east : c0_2 : c1_2 0.8
+T: east : c0_2 : c0_2 0.1
+T: east : c0_2 : c0_1 0.1
+T: east : c1_2 : c2_2 0.8
+T: east : c1_2 : c1_2 0.2
+T: east : c2_2 : c3_2 0.8
+T: east : c2_2 : c2_2 0.1
+T: east : c2_2 : c2_1 0.1
+
+T: south : c0_0 : c0_0 0.9
+T: south : c0_0 : c1_0 0.1
+T: south : c1_0 : c1_0 0.8
+T: south : c1_0 : c2_0 0.1
+T: south : c1_0 : c0_0 0.1
+T: south : c2_0 : c2_0 0.8
+T: south : c2_0 : c3_0 0.1
+T: south : c2_0 : c1_0 0.1
+T: south : c3_0 : c3_0 0.9
+T: south : c3_0 : c2_0 0.1
+T: south : c0_1 : c0_0 0.8
+T: south : c0_1 : c0_1 0.2
+T: south : c2_1 : c2_0 0.8
+T: south : c2_1 : c3_1 0.1
+T: south : c2_1 : c2_1 0.1
+T: south : c0_2 : c0_1 0.8
+T: south : c0_2 : c1_2 0.1
+T: south : c0_2 : c0_2 0.1
+T: south : c1_2 : c1_2 0.8
+T: south : c1_2 : c2_2 0.1
+T: south : c1_2 : c0_2 0.1
+T: south : c2_2 : c2_1 0.8
+T: south : c2_2 : c3_2 0.1
+T: south : c2_2 : c1_2 0.1
+
+T: west : c0_0 : c0_0 0.9
+T: west : c0_0 : c0_1 0.1
+T: west : c1_0 : c0_0 0.8
+T: west : c1_0 : c1_0 0.2
+T: west : c2_0 : c1_0 0.8
+T: west : c2_0 : c2_0 0.1
+T: west : c2_0 : c2_1 0.1
+T: west : c3_0 : c2_0 0.8
+T: west : c3_0 : c3_0 0.1
+T: west : c3_0 : c3_1 0.1
+T: west : c0_1 : c0_1 0.8
+T: west : c0_1 : c0_0 0.1
+T: west : c0_1 : c0_2 0.1
+T: west : c2_1 : c2_1 0.8
+T: west : c2_1 : c2_0 0.1
+T: west : c2_1 : c2_2 0.1
+T: west : c0_2 : c0_2 0.9
+T: west : c0_2 : c0_1 0.1
+T: west : c1_2 : c0_2 0.8
+T: west : c1_2 : c1_2 0.2
+T: west : c2_2 : c1_2 0.8
+T: west : c2_2 : c2_1 0.1
+T: west : c2_2 : c2_2 0.1
+
+T: * : c3_1 : c0_0 0.1111111111111111
+T: * : c3_1 : c1_0 0.1111111111111111
+T: * : c3_1 : c2_0 0.1111111111111111
+T: * : c3_1 : c3_0 0.1111111111111111
+T: * : c3_1 : c0_1 0.1111111111111111
+T: * : c3_1 : c2_1 0.1111111111111111
+T: * : c3_1 : c0_2 0.1111111111111111
+T: * : c3_1 : c1_2 0.1111111111111111
+T: * : c3_1 : c2_2 0.1111111111111111
+
+T: * : c3_2 : c0_0 0.1111111111111111
+T: * : c3_2 : c1_0 0.1111111111111111
+T: * : c3_2 : c2_0 0.1111111111111111
+T: * : c3_2 : c3_0 0.1111111111111111
+T: * : c3_2 : c0_1 0.1111111111111111
+T: * : c3_2 : c2_1 0.1111111111111111
+T: * : c3_2 : c0_2 0.1111111111111111
+T: * : c3_2 : c1_2 0.1111111111111111
+T: * : c3_2 : c2_2 0.1111111111111111
+
+O: * : c0_0
+0.85 0.03 0.03 0.03 0.03 0.03
+O: * : c1_0
+0.03 0.85 0.03 0.03 0.03 0.03
+O: * : c2_0
+0.03 0.85 0.03 0.03 0.03 0.03
+O: * : c3_0
+0.85 0.03 0.03 0.03 0.03 0.03
+O: * : c0_1
+0.03 0.03 0.85 0.03 0.03 0.03
+O: * : c2_1
+0.03 0.03 0.85 0.03 0.03 0.03
+O: * : c3_1
+0.03 0.03 0.03 0.03 0.03 0.85
+O: * : c0_2
+0.03 0.03 0.03 0.85 0.03 0.03
+O: * : c1_2
+0.03 0.03 0.03 0.03 0.85 0.03
+O: * : c2_2
+0.03 0.03 0.03 0.03 0.85 0.03
+O: * : c3_2
+0.03 0.03 0.03 0.03 0.03 0.85
+
+R: * : * : * : * -0.04
+R: * : c3_1 : * : * -1.0
+R: * : c3_2 : * : * 1.0

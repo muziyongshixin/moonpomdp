@@ -12,7 +12,11 @@ pub fn gridworld_4x3_mdp(discount? : Double, step_cost? : Double) -> Mdp
 
 pub fn machine_maintenance(discount? : Double) -> Pomdp
 
+pub fn maze_4x3(discount? : Double, step_cost? : Double) -> Pomdp
+
 pub fn sensor_tracking(discount? : Double) -> Pomdp
+
+pub fn shuttle(discount? : Double) -> Pomdp
 
 pub fn tiger(discount? : Double, accuracy? : Double) -> Pomdp
 

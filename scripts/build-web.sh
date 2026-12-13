@@ -16,7 +16,7 @@ echo "[2/3] Verifying compiled MoonBit ESM bundle in Node.js..."
 node -e '
 import("./docs/moonpomdp.mjs").then((m) => {
   const presets = JSON.parse(m.list_presets());
-  if (!presets.ok || presets.presets.length !== 4) {
+  if (!presets.ok || presets.presets.length !== 6) {
     throw new Error("list_presets failed");
   }
   const tiger = presets.presets[0].cassandra;

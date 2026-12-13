@@ -124,6 +124,18 @@ pub fn list_presets() -> String {
       "4-quadrant moving target: choose northern/southern radar pings vs high-stakes capture under lateral drift.",
       @model.sensor_tracking(),
     ),
+    (
+      "shuttle",
+      "Chrisman Space Shuttle (8-State)",
+      "Classic 8-state orbital cargo docking POMDP between LRV and MRV stations with sparse transitions and noisy attitude sensors.",
+      @model.shuttle(),
+    ),
+    (
+      "maze4x3",
+      "Russell & Norvig 4x3 Maze (11-State)",
+      "Classic 11-state partially observable 4x3 stochastic maze with noisy wall-configuration sensors, +1 goal, and -1 pit.",
+      @model.maze_4x3(),
+    ),
   ]
   let arr : Array[Json] = []
   for i = 0; i < items.length(); i = i + 1 {
