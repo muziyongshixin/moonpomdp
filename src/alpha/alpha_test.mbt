@@ -89,3 +89,42 @@ test "point_backup reproduces exact Tiger horizon-1 and horizon-2 optimal alpha 
   assert_eq(a2_mid.action, 0)
   assert_true(approx_eq(a2_mid.eval(b_mid), -1.95, tol=1.0e-6))
 }
+
+///|
+test "sparse CSR back_project and point_backup match dense exact kernels to 1e-12" {
+  let models = [
+    @model.tiger(),
+    @model.machine_maintenance(),
+    @model.corridor_localization(),
+    @model.sensor_tracking(),
+  ]
+  for i = 0; i < models.length(); i = i + 1 {
+    let p = models[i]
+    let sp = @model.SparsePomdp::from_pomdp(p)
+    let n = p.num_states()
+    let v0 = Array::make(n, 0.0)
+    let v1 = Array::make(n, 0.0)
+    for s = 0; s < n; s = s + 1 {
+      v0[s] = (s + 1).to_double() * 2.5 - 3.0
+      v1[s] = -s.to_double() * 1.25 + 4.0
+    }
+    let gamma_set = @alpha.AlphaSet::new([
+      @alpha.AlphaVector::new(0, v0),
+      @alpha.AlphaVector::new(1, v1),
+    ])
+    for a = 0; a < p.num_actions(); a = a + 1 {
+      for o = 0; o < p.num_observations(); o = o + 1 {
+        let d = @alpha.back_project(p, a, o, gamma_set.vectors[0])
+        let s = @alpha.back_project_sparse(sp, a, o, gamma_set.vectors[0])
+        for st = 0; st < n; st = st + 1 {
+          assert_true(approx_eq(d[st], s[st], tol=1.0e-12))
+        }
+      }
+    }
+    let b = p.start_belief()
+    let dense_b = @alpha.point_backup(p, b, gamma_set)
+    let sparse_b = @alpha.point_backup_sparse(sp, b, gamma_set)
+    assert_eq(dense_b.action, sparse_b.action)
+    assert_true(dense_b.linf_diff(sparse_b) <= 1.0e-12)
+  }
+}

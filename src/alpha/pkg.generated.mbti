@@ -9,6 +9,8 @@ import {
 // Values
 pub fn back_project(@model.Pomdp, Int32, Int32, AlphaVector) -> Array[Double]
 
+pub fn back_project_sparse(@model.SparsePomdp, Int32, Int32, AlphaVector) -> Array[Double]
+
 pub fn extract_witnesses(AlphaSet, tol? : Double) -> Array[(Int32, Witness)]
 
 pub fn find_witness(AlphaVector, Array[AlphaVector], tol? : Double) -> Witness?
@@ -17,7 +19,11 @@ pub fn point_backup(@model.Pomdp, @model.Belief, AlphaSet) -> AlphaVector
 
 pub fn point_backup_fast(@model.Pomdp, @model.Belief, Array[Array[Array[Array[Double]]]]) -> AlphaVector
 
+pub fn point_backup_sparse(@model.SparsePomdp, @model.Belief, AlphaSet) -> AlphaVector
+
 pub fn precompute_projections(@model.Pomdp, AlphaSet) -> Array[Array[Array[Array[Double]]]]
+
+pub fn precompute_projections_sparse(@model.SparsePomdp, AlphaSet) -> Array[Array[Array[Array[Double]]]]
 
 pub fn prune_lp(Array[AlphaVector], tol? : Double) -> Array[AlphaVector]
 

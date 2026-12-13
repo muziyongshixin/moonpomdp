@@ -109,3 +109,39 @@ test "validation rejects malformed distributions and duplicate names" {
   }
   assert_true(bad_disc is Err(@model.InvalidDiscount(_)))
 }
+
+///|
+test "SparsePomdp CSR belief updates and obs_prob match dense Pomdp to 1e-12" {
+  let models = [
+    @model.tiger(),
+    @model.machine_maintenance(),
+    @model.corridor_localization(),
+    @model.sensor_tracking(),
+  ]
+  for i = 0; i < models.length(); i = i + 1 {
+    let p = models[i]
+    let sp = @model.SparsePomdp::from_pomdp(p)
+    let stats = sp.stats()
+    assert_true(stats.transition_nnz > 0)
+    assert_true(stats.transition_density <= 1.0)
+    assert_true(stats.fused_density <= 1.0)
+    let b = p.start_belief()
+    for a = 0; a < p.num_actions(); a = a + 1 {
+      for o = 0; o < p.num_observations(); o = o + 1 {
+        let dense = p.update_belief(b, a, o)
+        let sparse = sp.update_belief(b, a, o)
+        match (dense, sparse) {
+          (Some((bd, pd)), Some((bs, ps))) => {
+            assert_true(approx_eq(pd, ps, tol=1.0e-12))
+            assert_true(bd.linf_distance(bs) <= 1.0e-12)
+          }
+          (None, None) => ()
+          _ => fail("dense/sparse update_belief presence mismatch")
+        }
+        assert_true(
+          approx_eq(p.obs_prob(b, a, o), sp.obs_prob(b, a, o), tol=1.0e-12),
+        )
+      }
+    }
+  }
+}

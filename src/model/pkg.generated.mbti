@@ -97,6 +97,33 @@ pub fn Pomdp::transition(Self, Int32, Int32, Int32) -> Double
 pub fn Pomdp::update_belief(Self, Belief, Int32, Int32) -> (Belief, Double)?
 pub fn Pomdp::validate(Self) -> Unit raise ValidationError
 
+pub struct SparsePomdp {
+  base : Pomdp
+  t_row_ptr : Array[Int32]
+  t_col : Array[Int32]
+  t_val : Array[Double]
+  fused_row_ptr : Array[Int32]
+  fused_col : Array[Int32]
+  fused_val : Array[Double]
+}
+pub fn SparsePomdp::from_pomdp(Pomdp, zero_tol? : Double) -> Self
+pub fn SparsePomdp::obs_prob(Self, Belief, Int32, Int32) -> Double
+pub fn SparsePomdp::stats(Self) -> SparseStats
+pub fn SparsePomdp::update_belief(Self, Belief, Int32, Int32) -> (Belief, Double)?
+
+#derive(Eq, @debug.Debug)
+pub struct SparseStats {
+  states : Int32
+  actions : Int32
+  observations : Int32
+  transition_total : Int32
+  transition_nnz : Int32
+  transition_density : Double
+  fused_total : Int32
+  fused_nnz : Int32
+  fused_density : Double
+}
+
 // Type aliases
 
 // Traits
