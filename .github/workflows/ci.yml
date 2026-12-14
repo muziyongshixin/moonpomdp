@@ -27,6 +27,9 @@ jobs:
       - name: Type & warning check (zero warnings)
         run: moon check --deny-warn
 
+      - name: Third-party license & notice compliance check
+        run: bash scripts/check-notices.sh
+
   test-matrix:
     name: Test & Build (${{ matrix.target }})
     needs: check

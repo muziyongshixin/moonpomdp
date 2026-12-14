@@ -176,6 +176,15 @@ fn demo() -> Unit raise {
 - H. Kurniawati, D. Hsu, W. S. Lee (2008), *"SARSOP: Efficient Point-Based POMDP Planning by Approximating Optimally Reachable Belief Spaces"*, RSS 2008.
 - L. Chrisman (1992), *"Reinforcement Learning with Perceptual Aliasing: The Perceptual Distinctions Approach"*, AAAI-92.
 
-## 许可证 / License
+## 许可证与第三方声明 / License & Third-Party Notices
 
-Licensed under the [Apache License, Version 2.0](LICENSE).
+MoonPOMDP 原创源代码采用 [Apache License, Version 2.0](LICENSE) 开源许可。
+
+编译发布的浏览器 ES 模块产物 [`docs/moonpomdp.mjs`](docs/moonpomdp.mjs) 静态打包了 MoonBit 标准库 [`moonbitlang/core`](https://github.com/moonbitlang/core)（Apache-2.0，International Digital Economy Academy）的运行时实现与数值查找表，其中包括基于 Go 1.26.2 `internal/strconv/atofeisel.go` 与 `internal/strconv/pow10tab.go` 改编的 Eisel-Lemire 浮点解析器及十进制幂次表（`internal/strconv/strconv_eisel_lemire.mbt`、`strconv_eisel_lemire_table.mbt`，遵循 Go BSD-3-Clause 许可）。完整的上游版权声明、再分发条件与免责声明随仓库与浏览器发布包一并附带：
+
+- 许可证全文：[`LICENSE`](LICENSE)
+- 根目录声明（含完整逐字上游 `moonbitlang/core` `NOTICE`）：[`NOTICE`](NOTICE)
+- 第三方组件与许可摘要：[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)
+- 浏览器发布目录声明：[`docs/NOTICE`](docs/NOTICE)、[`docs/THIRD_PARTY_NOTICES.txt`](docs/THIRD_PARTY_NOTICES.txt)，以及 [`docs/moonpomdp.mjs`](docs/moonpomdp.mjs) 顶部内嵌的 `/*! ... */` 许可头。
+
+MoonPOMDP's original source code is licensed under the [Apache License, Version 2.0](LICENSE). The compiled browser bundle [`docs/moonpomdp.mjs`](docs/moonpomdp.mjs) statically bundles runtime code and numeric lookup tables from [`moonbitlang/core`](https://github.com/moonbitlang/core) (Apache-2.0), including the Go-derived Eisel-Lemire number parser and power-of-10 tables (BSD-3-Clause). Full verbatim upstream copyright notices, redistribution conditions, and disclaimers are preserved in [`NOTICE`](NOTICE), [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md), [`docs/NOTICE`](docs/NOTICE), [`docs/THIRD_PARTY_NOTICES.txt`](docs/THIRD_PARTY_NOTICES.txt), and the embedded `/*! ... */` header at the top of [`docs/moonpomdp.mjs`](docs/moonpomdp.mjs).
