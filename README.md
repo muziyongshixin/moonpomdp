@@ -31,7 +31,7 @@
 | `src/mdp` | 同步 & Gauss-Seidel 值迭代（VI）、**Howard 精确策略迭代（PI）**（基于部分主元高斯消元求解 $(I - \gamma P^\pi)V^\pi = R^\pi$）、Bellman 残差计算。 |
 | `src/alpha` | 分段线性凸值函数（PWLC $\alpha$-向量集）、精确点更新 $\tau(b, \Gamma)$、稠密与 CSR 稀疏反投影加速（`back_project_sparse` / `point_backup_sparse`）、以及**纯 MoonBit 单阶段 Bland 反循环规则单纯形法（Simplex LP）见证点剪枝（Lark 极小集算法）**。 |
 | `src/solver` | **七大完整算法 + 控制器提取**：`Blind`（通用下界）、`QMDP`（MDP 上界）、`FIB`（Fast Informed Bound 紧上界）、**精确增量剪枝值迭代（Exact Incremental Pruning）**、**单调并集 PBVI（SSRA 信念扩张）**、**单调并集 Perseus**、**SARSOP 锯齿上下界引导信念树求解器**（Kurniawati 2008）、**在线 Bellman-Backup POMCP 蒙特卡洛树搜索**，以及 **有限状态控制器（FSC）提取**（支持 Mermaid `stateDiagram-v2` 与 Graphviz DOT 导出）。 |
-| `src/certify` | **独立可机检证书**：MDP Banach 压缩误差界证书 $\|V - V^*\|_\infty \le \frac{\gamma}{1-\gamma}\varepsilon$；POMDP 全局上界超调和证书（严格证明 $\forall b \in \Delta(S),\; V^*(b) \le V_{\text{upper}}(b)$）+ 下界 Bellman 次调和证书 + 夹逼排序验证（含对抗篡改拒绝测试）；以及确定性 SplitMix64 蒙特卡洛策略评测（均值、标准差、95% 置信区间）。 |
+| `src/certify` | **独立可机检证书**：MDP Banach 压缩误差界证书 $\|V - V^*\|_\infty \le \frac{1}{1-\gamma}\varepsilon$ 与 $\delta$-贪心策略次优界 $\|V^* - V^\pi\|_\infty \le \frac{2\gamma\varepsilon + \delta}{1-\gamma}$；POMDP 全局上界超调和证书（严格证明 $\forall b \in \Delta(S),\; V^*(b) \le V_{\text{upper}}(b)$）+ 下界 Bellman 次调和证书 + 夹逼排序验证（含对抗篡改与 `NaN`/`Inf` 拒绝测试）；以及确定性 SplitMix64 蒙特卡洛策略评测（均值、标准差、95% 置信区间）。 |
 | `src/viz` | 零第三方依赖的**纯 MoonBit SVG 渲染器**：2D 分段线性凸值函数 $V(b)$ 与动作分区图、任意维度信念概率分布与熵仪表图、有限状态控制器（FSC）有向状态图。 |
 | `src/web` & `docs/` | 基于 MoonBit 1.0 `#export_name` 与 `foreign_library` 编译的 ESM JS 桥接层、版本化 JSON/Markdown 认证报告导出（`format_analysis_json` / `format_analysis_markdown`）与交互式零上传浏览器工作台。 |
 
@@ -59,8 +59,8 @@ flowchart LR
 
 ## 数学保证与可机检证书 / Mathematical Guarantees
 
-1. **MDP Banach 压缩证书（`verify_mdp`）**：给定任意 $(V, \pi)$，独立计算 Bellman 残差 $\varepsilon = \|TV - V\|_\infty$ 并验证 $\pi$ 的贪心一致性，给出严格误差界：
-   $$\|V - V^*\|_\infty \le \frac{\gamma}{1-\gamma}\varepsilon, \qquad \|V^\pi - V^*\|_\infty \le \frac{2\gamma}{1-\gamma}\varepsilon$$
+1. **MDP Banach 压缩证书（`verify_mdp`）**：给定任意折扣 MDP（$0 \le \gamma < 1$）与候选解 $(V, \pi)$，独立计算 Bellman 残差 $\varepsilon = \|TV - V\|_\infty$ 与策略贪心缺陷 $\delta = \max_s \bigl(\max_a Q_V(s, a) - Q_V(s, \pi(s))\bigr)$，给出严格的 Banach 压缩误差界与 Williams–Baird $\delta$-贪心策略次优界：
+   $$\|V - V^*\|_\infty \le \frac{1}{1-\gamma}\varepsilon, \qquad \|V^* - V^\pi\|_\infty \le \frac{2\gamma\varepsilon + \delta}{1-\gamma}$$
 2. **POMDP 单调并集下界与全局上界夹逼证书（`certify_sandwich`）**：
    - **上界全局有效性**：验证 FIB / QMDP 向量满足 $(H_{\text{FIB}}\bar{\Gamma})_a(s) \le \bar{\alpha}_a(s)$，由 Bellman 算子单调性严格推出 $\forall b \in \Delta(S),\; V^*(b) \le V_{\text{FIB}}(b) \le V_{\text{QMDP}}(b)$。
    - **下界单调并集不变式**：PBVI 与 Perseus 从精确 Blind 下界出发，每轮执行单调并集更新 $\Gamma_{k+1} = \text{Prune}(\Gamma_k \cup \{\tau(b, \Gamma_k)\})$，归纳保证 $V_{\Gamma_k} \le H V_{\Gamma_k} \le V^*$ 在整个连续信念单纯形上成立。
@@ -82,7 +82,7 @@ flowchart LR
 | **Sensor Tracking** | $(4, 4, 3, 0.92)$ | `-18.750` | **`80.444`** | `80.439` | `100.576` | `228.500` | `20.131` | **PASS** |
 
 - **Tiger 蒙特卡洛 200 回合独立评测**：`19.493 ± 4.577`（95% CI），与理论最优值 $V^*(b_0) \approx 19.371$ 吻合，且自动提取出与 Cassandra (1994) 论文完全一致的 **5 节点最优有限状态控制器**。
-- **Russell & Norvig 4×3 GridWorld MDP**：Howard 策略迭代仅 **4 次迭代**收敛，Bellman 残差 `1.11e-16`（机器精度），Banach 误差界 `<= 1.10e-14`。
+- **Russell & Norvig 4×3 GridWorld MDP**：Howard 策略迭代仅 **4 次迭代**收敛，Bellman 残差 `1.11e-16`（机器精度），Banach 误差界 `<= 1.11e-14`。
 
 ### 2. 性能基准（`moon bench --target native --release`）
 

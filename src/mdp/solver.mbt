@@ -46,14 +46,17 @@ pub fn compute_q_values(
 }
 
 ///|
-/// Extract greedy policy and Bellman residual `||T V - V||_inf` for a value vector `values`.
+/// Compute the Bellman optimality residual `||T V - V||_inf` for a value vector `values`.
 pub fn bellman_residual(mdp : @model.Mdp, values : Array[Double]) -> Double {
   let n = mdp.num_states()
   let m = mdp.num_actions()
+  if n == 0 || m == 0 {
+    return 0.0
+  }
   let gamma = mdp.discount
   let mut max_err = 0.0
   for s = 0; s < n; s = s + 1 {
-    let mut best = -1.0e300
+    let mut best = 0.0
     for a = 0; a < m; a = a + 1 {
       let mut fut = 0.0
       for sp = 0; sp < n; sp = sp + 1 {
@@ -63,11 +66,14 @@ pub fn bellman_residual(mdp : @model.Mdp, values : Array[Double]) -> Double {
         }
       }
       let q = mdp.reward(s, a) + gamma * fut
-      if q > best {
+      if a == 0 || q.is_nan() || q > best {
         best = q
       }
     }
     let err = abs_f(best - values[s])
+    if err.is_nan() {
+      return err
+    }
     if err > max_err {
       max_err = err
     }
